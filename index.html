@@ -124,9 +124,35 @@ dialog:has(#code){width:min(740px,96%)}
 #pattern{padding:8px;font:16px var(--mono);border:1px solid #75629a;border-radius:7px;background:#090e20}
 #pattern:focus{border-color:var(--mint)}
 #sectionName{margin-top:8px;color:#bcb1e0;font-size:13px}
+
+.syntax{margin:12px 0}
+.syntax code{display:block;overflow-wrap:anywhere;white-space:pre-wrap;padding:8px 10px;border-radius:6px;line-height:1.5}
+.syntax small{display:block;margin-top:4px}
+#completion{position:sticky;top:0;z-index:5;background:#10283b;color:var(--mint);border-bottom:1px solid #54dbbc;box-shadow:0 4px 16px #07051e55;padding:5px max(8px,3vw)}
+.receiptRow{display:flex;align-items:center;gap:8px;max-width:1210px;margin:auto}
+#receipt{flex:1;font-size:15px;line-height:1.3}
+#recap{max-width:1210px;margin:6px auto;color:#edf5ff;max-height:25dvh;overflow:auto}
+#completion button{min-height:38px}
+#dismissReceipt{width:38px}
+@media(max-width:520px){
+ #completion{padding:4px 6px}
+ .receiptRow{gap:4px}
+ #receipt{font-size:13px}
+ #completion button{font-size:13px;padding:6px;min-height:42px}
+}
 </style>
 <canvas aria-hidden="true"></canvas>
+<aside id="completion" hidden aria-label="Mission result">
+ <div class="receiptRow">
+  <strong role="status" aria-live="polite" id="receipt"></strong>
+  <button id="showRecap" aria-expanded="false" aria-controls="recap">Recap</button>
+  <button id="advanceMission" class="primary">Next →</button>
+  <button id="dismissReceipt" class="bare" aria-label="Dismiss notification and stay here">✕</button>
+ </div>
+ <div id="recap" hidden></div>
+</aside>
 <header><svg viewBox="0 0 16 16" style="width:29px;height:29px"><path fill="#5ef5d3" d="M5 1h6v2h2v5h1v2h1v3h-3v2H4v-2H1v-3h1V8h1V3h2z"/><path fill="#101630" d="M5 3h6v2h1v7H4V5h1z"/><path fill="white" d="M5 5h2v2H5zm4 0h2v2H9zm-3 4h4v1h1v3H5v-3h1z"/><path fill="#ffc576" d="M7 7h2v1H7zm-4 7h4v2H3zm6 0h4v2H9z"/></svg><strong>BEGINNIX</strong><span> / Neon Harbor OS</span><em class="push" id="score"></em><span>• Simulator</span><time></time></header>
+
 <main>
 <div id="desk"><section id="terminal"><div class="bar"><i data-icon="Terminal"></i>Terminal <span class="push"></span><button class="bare move" id="terminalUp" aria-label="Move terminal up">↑</button><button class="bare move" id="terminalDown" aria-label="Move terminal down">↓</button><button class="bare" data-hide="terminal" aria-label="Minimize terminal">━</button></div>
 <div id="screen"><div id="log" role="log"></div><form class="line"><span id="prompt"></span><input id="cmd" aria-label="Terminal command" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="go"></form></div>
@@ -163,7 +189,6 @@ const home='/home/rook', initial={
  [home+'/inbox/dispatch.log']:Array.from({length:96},(_,i)=>''+String(21+Math.floor(i/60))+':'+String(i%60).padStart(2,'0')+'  '+(i===46?'WARN  Channel 42 • Ferry delayed at Gate B':'INFO  Container '+(1040+i)+' received')).join('\n')
 }
 
-const guide={man:'Open the full offline reference. Try man ls or man bash. Press / to search and Esc to close.',pwd:'Print your working directory. Try pwd',ls:'Usage: ls [OPTION] [FILE]…  List a folder. Try ls or ls docks. Use ls -a to include hidden names.',cd:'Change folders. Try cd docks. Use cd .. to go up one level or cd to go home.',cat:'Display a text file. Try cat /etc/hostname',grep:'Find lines containing text. Try grep harbor /etc/hostname or cat /etc/hostname | grep harbor. This simulator supports plain text and -i for ignoring case.',clear:'Clear the terminal display.',help:'List the available commands. Try help ls for details.'}
 const missions=[], lessons=[], checks=[], fixtures=[]
 const R=String.raw
 // Each checkpoint is either an observed action or a live test of the virtual workspace.
@@ -526,70 +551,217 @@ add('Where does this path start?','From home, enter supplies. Move from supplies
  ['Spot the trick','/etc/../home/rook\n/ → etc → .. (back to /) → home → rook','The first character is /. This is absolute even though it contains .., and it reaches /home/rook from any starting directory. An internal slash, as in ../inbox, separates names.'],
  ['Check your destination','pwd\n/home/rook','The prompt shortens your home folder to ~. pwd prints the full path. The shell expands ~ to your home before walking a path.']])
 
-// The short codes remain stable when the course map changes.
-const additions=new Map(),experiments=new Map(),questions=new Map()
-function exercise(code,title,task,commands,goal,solution,hint,review,steps,setup,quiz,experiment){
+// Descriptions, commands and captions feed both the Guide and terminal help.
+const entries={
+ pwd:['Print the full path of your working directory.',
+   ['pwd','Check where you are.']],
+ ls:['List names and inspect files. Usage: ls [OPTION] [FILE]…',
+   ['ls','List the current directory.'],
+   ['ls docks','Look inside another folder without moving.'],
+   ['ls -a','Include hidden entries, . and ..'],
+   ['ls -l','Read the long listing, starting with TUGO permissions.'],
+   ['ls -la','Combine details and hidden entries. -al also works.'],
+   ['ls -ld supplies','Inspect the directory itself.'],
+   ['ls -li supplies','Include inode numbers alongside file details.']],
+ cd:['Change the working directory.',
+   ['cd docks','Enter a folder relative to your location.'],
+   ['cd ..','Move up to the parent.'],
+   ['cd /home/rook','Follow an absolute path.'],
+   ['cd','Return home from anywhere.'],
+   ['cd "night shift"','Quote a name containing a space.']],
+ cat:['Print the contents of one or more files in order.',
+   ['cat /etc/hostname','Read one file.'],
+   ['cat supplies/*.txt','Display matching text files together.'],
+   ['cat -A rejected.txt','Reveal tabs, carriage returns and line endings.'],
+   ['cat inbox/dispatch.log | grep INFO','Send the lines through a filter.']],
+ grep:['Search lines for plain text or a pattern. Quote the pattern to protect it from the shell.',
+   ['grep INFO inbox/dispatch.log','Show matching lines.'],
+   ['grep -in ferry inbox/dispatch.log','Ignore case and include line numbers.'],
+   ['grep -c INFO inbox/dispatch.log','Count matching lines.'],
+   ['grep -v INFO inbox/dispatch.log','Keep lines without the match.'],
+   ["grep -F 'a.b' names.txt",'Treat punctuation literally.'],
+   ['grep -x READY states.txt','Match the entire line.'],
+   ["grep -E '^(ON|OFF)$' states.txt",'Use extended regular expressions.'],
+   ['grep -r Pier docks','Search files inside nested directories.'],
+   ['grep -rl Pier docks','List only names of matching files.']],
+ clear:['Clear the visible terminal output. Your files and mission progress stay intact.',
+   ['clear','Start with a clean display. Ctrl+L works too.']],
+ help:['See the commands available in this simulator or look up one command.',
+   ['help','List commands.'],['help cd','Learn how to change folders.']],
+ man:['Open a full offline reference. Press / to search and Esc to close.',
+   ['man ls','Read a command manual.'],['man 1 grep','Open section 1 for user commands.'],
+   ['man 8 ip','Open section 8 for system tools.'],['man bash','Look up shell syntax.']],
+ mkdir:['Create a directory inside an existing folder.',
+   ['mkdir reports','Create one folder.'],['mkdir incoming outgoing','Create two sibling folders.']],
+ touch:['Create an empty file if the name is missing. Existing contents stay intact.',
+   ['touch notes.txt','Create one file.'],['touch day.txt night.txt','Create two files.']],
+ cp:['Copy a file or put several copies in an existing folder. Check the destination before overwriting.',
+   ['cp /etc/hostname name.txt','Copy under a new name.'],
+   ['cp supplies/*.txt inbox/','Copy all matching files into one directory.'],
+   [R`cp night\ shift/box*.txt inbox/`,'Escape a space while letting the star expand.']],
+ mv:['Move or rename a file. An existing destination file can be replaced.',
+   ['mv draft.txt final.txt','Rename a file.'],['mv final.txt inbox/','Move it to another folder.']],
+ rm:['Delete named files. Check their paths first.',
+   ['rm old.txt','Remove one file.'],['rm old-a.txt old-b.txt','Remove two files.']],
+ rmdir:['Remove empty directories. Hidden files also count as contents.',
+   ['rmdir scratch','Remove an empty directory.']],
+ echo:['Print arguments on a line. Quotes keep words and spaces together.',
+   ["echo 'Gate open'",'Display a short message.'],["echo 'First' > note.txt",'Create or replace a file.'],
+   ["echo 'Next' >> note.txt",'Append a line.'],[R`echo -e 'A\nB'`,'Interpret a newline in Bash.']],
+ printf:['Use a format string to control spacing, numbers and line breaks.',
+   [R`printf '%s\n' red blue`,'Print one string per line.'],
+   [R`printf 'ID-%03d\n' 5 42`,'Pad decimal numbers to at least three digits.'],
+   [R`printf '%s: %s\n' Gate Open`,'Insert two strings into one line.']],
+ tee:['Display piped input and write a copy to a file.',
+   ["echo 'Open' | tee gate.txt",'Save a message while displaying it.'],
+   ['grep INFO inbox/dispatch.log | tee info.txt','Save only filtered lines.']],
+ diff:['Compare two versions. This simulator compares corresponding lines.',
+   ['diff before.txt after.txt','Read < for the first file and > for the second.'],
+   ['diff -u before.txt after.txt','Use minus and plus markers.']],
+ uniq:['Compare neighboring lines. Sort first if duplicates can be far apart.',
+   ['uniq scans.txt','Keep one line per adjacent group.'],
+   ['uniq -d scans.txt','Print only repeated groups.'],
+   ['sort scans.txt | uniq','Group equal lines before collapsing them.']],
+ find:['Walk a directory tree. Quote filename patterns so find receives the star.',
+   ['find docks','List the starting directory and its descendants.'],
+   ["find docks -type f -name '*.txt'",'Select regular files by name.'],
+   ["find docks -type d -iname 'PIER*'",'Match directory names without case sensitivity.'],
+   ['find . -maxdepth 1 -type f','Stay in the current folder.'],
+   ['find . -type l','Find symbolic links.']],
+ gzip:['Read the contents of a simulated gzip parcel while keeping its original file.',
+   ['gzip -dc parcel.gz','Decompress to the screen.'],
+   ['gzip -dc parcel.gz > parcel.txt','Save the decompressed text.']],
+ gunzip:['Unpack a practice gzip file. The default form replaces the compressed copy.',
+   ['gunzip copy.gz','Create copy and remove copy.gz.'],['gunzip -c copy.gz','Display the data and keep the archive.']],
+ tar:['Extract files from a bundled archive. The letter x extracts and f introduces the filename.',
+   ['tar -xzf bundle.tar.gz','Use z for gzip.'],['tar -xjf bundle.tar.bz2','Use j for bzip2.']],
+ unzip:['Extract the simulated ZIP archive. Enter only a practice password when prompted.',
+   ['unzip parcel.zip','Open a ZIP file.']],
+ file:['Inspect the data inside a parcel to identify its type.',
+   ['file parcel.dat','Inspect one file.'],['file *.dat | grep gzip','Look for gzip data among several files.']],
+ curl:['Read a local virtual file URL. This simulator never contacts an external server.',
+   ['curl file:///etc/hostname','Print the response.'],
+   ['curl -o host.txt file:///etc/hostname','Save it to a named file.']],
+ stat:['Inspect ownership and permissions.',
+   ['stat /etc/hostname','Show file details.'],["stat -c '%a %n' /etc/hostname",'Print numeric mode and name.'],
+   ["stat -c '%A %n' /etc/hostname",'Print symbolic mode and name.']],
+ chmod:['Change file permissions with letters or a numeric mode.',
+   ['chmod u+r note.txt','Add read access for the owner.'],
+   ['chmod u+x demo.sh','Let the owner execute the script.'],
+   ['chmod +x demo.sh','Add execute permission for all classes under the simulated 022 mask.'],
+   ['chmod go-w note.txt','Remove group and other write access.'],
+   ['chmod 600 note.txt','Give only the owner read and write access.'],
+   ['chmod 755 demo.sh','Give the owner full access and everyone else read and execute access.']],
+ ln:['Create another name for a file or a pointer to its path.',
+   ['ln plan.txt mirror','Make a hard link sharing the same inode.'],
+   ['ln -s plan.txt shortcut','Make a symbolic link storing the path.']],
+ readlink:['Print the path stored in a symbolic link.', ['readlink shortcut','Inspect its target.']],
+ nano:['Open the practice editor. Search with Find, then Save or Cancel.', ['nano notes.txt','Create or edit a text file.']],
+ vim:['Open the shared practice editor. It uses the same controls as nano here.', ['vim notes.txt','Edit a text file.']],
+ nvim:['Open the shared practice editor using the Neovim command.', ['nvim notes.txt','Edit a text file.']],
+ ps:['Inspect simulated processes. A PID is a process identifier.',
+   ['ps','List the shell and any active timer.'],['ps -p "$$" -o comm=','Show the current shell name without a heading.'],
+   ['ps -p "$!"','Inspect the most recent background job.']],
+ sh:['Start a child shell with a new simulated PID.', ['sh','Enter the child shell.']],
+ exit:['Return to the parent shell from the simulated child.', ['exit','Leave the child shell.']],
+ sleep:['Start a timer in the background. The number is in seconds.',
+   ['sleep 60 &','Keep the prompt available while the timer runs.']],
+ 'ssh-keygen':['Create fictional practice keys and inspect the public fingerprint.',
+   ['ssh-keygen -t ed25519 -f demo','Choose the key type and base filename.'],
+   ['ssh-keygen -lf demo.pub','Inspect the public half.']],
+ uname:['Read details about the simulated system.', ['uname','Show the kernel name.'],['uname -r','Show its release.'],['uname -m','Show the machine architecture.']],
+ df:['Identify the filesystem that contains a directory.',
+   ['df --output=fstype .','Show the type for the current directory.']],
+ du:['Compare the simulated storage used by directories.',
+   ['du -s supplies','Summarize a folder.'],['du -s docks/* | sort -n','Order directory totals numerically.']],
+ ip:['Inspect virtual interface addresses.', ['ip -4 address show','List IPv4 addresses.'],['ip -4 address show scope host','Limit results to host scope.']],
+ ss:['Read the sample socket table in the listener exercise.',
+   ['ss -lnt','Show listening TCP sockets with numeric ports.']],
+ tail:['Read the last lines of a file or stream.', ['tail inbox/dispatch.log','Show the last ten lines.'],['tail -n 5 inbox/dispatch.log','Keep the final five.']],
+ head:['Read the first lines of a file or stream.', ['head inbox/dispatch.log','Show the first ten lines.'],['head -n 3 inbox/dispatch.log','Preview three lines.']],
+ cut:['Choose a field using a delimiter and a field number starting at one.',
+   ["cut -d '|' -f 2 ledger.txt",'Extract column two.'],["cut -d '|' -f 2 ledger.txt | sort -u",'List distinct values from that column.']],
+ sort:['Order lines from a file or a pipe.', ['sort list.txt','Sort as text.'],['sort -n counts.txt','Sort numerically.'],['sort -u list.txt','Keep distinct lines in order.']],
+ wc:['Count lines from a file or a stream.', ['wc -l list.txt','Show the count and filename.'],['cat list.txt | wc -l','Show just the count.']],
+ bash:['Run a script using the simulator’s Bash subset.',
+   ['bash demo.sh','Read the script with Bash.'],['bash demo.sh "West Gate" B7','Pass two arguments.'],
+   ['cat input.txt | bash demo.sh','Feed rows into the script.']],
+ awk:['Process delimited rows using field numbers, conditions or a program file.',
+   [`awk -F '|' '{ print $2 }' ledger.txt`,'Print the second field.'],
+   [`awk -F '|' '$2 == "EAST" { print $1 }' ledger.txt`,'Print field one on matching rows.'],
+   ["awk -F '|' -f report.awk ledger.txt",'Read the program from a file.']],
+ comm:['Compare two sorted lists, suppressing the numbered columns you do not need.',
+   ['comm -23 a.txt b.txt','Keep lines unique to the first file.'],['comm -13 a.txt b.txt','Keep lines unique to the second file.']],
+ sed:['Replace text in a stream. The simulator supports these two cleanup operations.',
+   [R`sed -e 's/\r$//' rejected.txt`,'Remove a carriage return at the end of each line.'],
+   [R`sed -e 's/\t|/|/' rejected.txt`,'Replace a tab followed by a bar with just the bar.']]
+}
+const guide=Object.fromEntries(Object.entries(entries).map(([name,[description,...examples]])=>
+ [name,[description,...examples.map(([command,caption])=>'  '+command+'    # '+caption)].join('\n')]))
+
+// Mission creation order defines save IDs. Display numbers come from the map.
+const experiments=new Map(),questions=new Map()
+function exercise(title,task,commands,goal,solution,hint,review,steps,setup,quiz,experiment){
  const id=missions.length
- additions.set(id,code)
  questions.set(id,quiz)
  if(experiment)experiments.set(id,experiment)
  add(title,task,commands,goal,solution,hint,review,steps,setup)
 }
-function searchCourse(code,title,task,source,keep,command,steps,quiz,experiment){
+function searchCourse(title,task,source,keep,command,steps,quiz,experiment){
  const data=lines(96,source),expected=data.filter(keep).join('\n')
- exercise(code,title,task+' Search signals.txt with grep and save the matching lines in matches.txt in their original order.','grep cat',
+ exercise(title,task+' Search signals.txt with grep and save the matching lines in matches.txt in their original order.','grep cat',
  {'Select exactly the requested lines':()=>text('matches.txt')===expected&&text('signals.txt')===data.join('\n')},
  command+' signals.txt > matches.txt',steps[0][2].split('. ')[0]+'.',quiz[4],steps,
  ()=>put('signals.txt',data.join('\n')),quiz,experiment)
 }
-searchCourse('R1','Anchor the ends','Keep lines that say OPEN and nothing else. Exclude REOPEN, OPENING and longer messages.',
+searchCourse('Anchor the ends','Keep lines that say OPEN and nothing else. Exclude REOPEN, OPENING and longer messages.',
  i=>['OPEN','REOPEN','OPENING','OPEN '+i,'BAY '+i+' OPEN','CLOSED'][i%6],s=>s==='OPEN',"grep '^OPEN$'",[
  ['Read a search command',"grep 'BAY' signals.txt > sample.txt","grep searches one line at a time. The first argument is the pattern to look for. Next comes the file to read. Try a search without > first, then redirect to a new file. A regular expression describes what text to match."],
  ['Meet a regular expression',"grep 'RED' colors.txt\nRED      ✓\nREDWOOD  ✓\nTIRED    ✓",'A pattern can match just part of a line. grep prints the entire matching line. Single quotes protect the pattern from the shell. Try changing the pattern in the preview.'],
  ['Pin down both ends',"^RED   starts with RED\nRED$   ends with RED\n^RED$  the entire line",'The caret and dollar sign mark positions. They do not consume letters. Try adding each to the preview separately. Use > after the filename to save your results.']],
  ['^ON$','Does ONLY match?','No','Yes','Both boundaries must line up. The Y is outside the pattern.'],
  ['RED',['RED','REDWOOD','TIRED','BLUE'],'^RED$'])
-searchCourse('R2','A dot or a literal dot?','Keep only lines consisting of bay, a literal period, and exactly one more character.',
+searchCourse('A dot or a literal dot?','Keep only lines consisting of bay, a literal period, and exactly one more character.',
  i=>['bay.'+i%10,'bay-'+i,'bayX7','bay.77','bay.A','prebay.3','bay.'][i%7],s=>/^bay\..$/.test(s),R`grep '^bay\..$'`,[
  ['Match one character','^A.B$\nA7B  ✓    A.B  ✓\nAB   ×    A77B ×','A dot in a regular expression matches any single character. It can stand for a digit, a space or punctuation.'],
  ['Make the dot literal',R`grep '^A\.B$' names.txt
 A.B  ✓    A7B  ×`,'A backslash before the dot turns off its special meaning. Keep both characters inside single quotes so grep receives the backslash.']],
  [R`^v\.1$`,'Which matches?','v.1','vx1','An escaped dot is an actual period.'],
  ['^A.B$',['A7B','A.B','A77B','AB'],R`^A\.B$`])
-searchCourse('R3','Choose a character set','Keep exactly two characters. The first is A or C. The second is a digit from 2 through 6.',
+searchCourse('Choose a character set','Keep exactly two characters. The first is A or C. The second is a digit from 2 through 6.',
  i=>['A','B','C','D','AA','C-','C'][i%7]+i%10,s=>/^[AC][2-6]$/.test(s),"grep '^[AC][2-6]$'",[
  ['One slot, several choices','[NS]  → N or S\n[0-9] → one digit','Each pair of brackets matches one character. Adjacent sets fill consecutive positions. A hyphen inside a set can define an inclusive range.'],
  ['Read left to right',"grep '^[NS][1-3]$' list\nN2 ✓   S3 ✓   N5 ×   NS1 ×",'The anchors set the boundaries. The two bracket sets each match one character. Inside brackets, a leading ^ excludes listed characters.']],
  ['^[^B][0-9]$','Which is accepted?','A3','B3','The caret inside the set excludes B. The first caret anchors the line.'],
  ['^[NS][1-3]$',['N1','N3','S5','S2','EX'],'^[^N][0-9]$'])
-searchCourse('R4','Count repetitions','Select PK- followed by exactly three digits. The line must end after the third digit.',
+searchCourse('Count repetitions','Select PK- followed by exactly three digits. The line must end after the third digit.',
  i=>['PK-'+pad(i,3),'PK-'+i,'PK-'+pad(i,4),'PK-A12','OLD-PK-321'][i%5],s=>/^PK-\d{3}$/.test(s),"grep -E '^PK-[0-9]{3}$'",[
  ['Repeat the preceding part','A*   zero or more A characters\nA+   one or more\nA?   zero or one','Use grep -E for extended regular expressions. In a file glob * stands for any string. Here it repeats just the preceding character, set or group.'],
  ['Give a count',"grep -E '^B[0-9]{2}$' ids\nB05 ✓   B5 ×   B555 ×",'Braces specify a count. {2,4} allows two through four. Keep the end anchor so a longer ID cannot slip through.']],
  ['^A[0-9]+$','Is A alone enough?','No','Yes','The plus requires at least one digit.'],
  ['^B[0-9]{2}$',['B','B2','B07','B555'],'^B[0-9]+$'])
-searchCourse('R5','Group the alternatives','Keep exactly EAST-OK or WEST-OK. Exclude other directions, longer states and records with extra text.',
+searchCourse('Group the alternatives','Keep exactly EAST-OK or WEST-OK. Exclude other directions, longer states and records with extra text.',
  i=>['EAST-OK','WEST-OK','NORTHEAST-OK','WEST-OKAY','EAST-HOLD','WEST-OK '+i][i%6],s=>['EAST-OK','WEST-OK'].includes(s),"grep -E '^(EAST|WEST)-OK$'",[
  ['Choose a branch',"grep -E 'RED|BLUE' flags\nRED or BLUE",'In a quoted extended pattern the bar means OR. Outside the quotes the shell uses it to connect commands.'],
  ['Share a prefix and suffix','^ID-(A|B)$\nID-A ✓   ID-B ✓   B ×','Parentheses keep the alternatives together. Both branches then share the surrounding pattern and boundaries.']],
  ['^(A|B)2$','Does A alone match?','No','Yes','The final digit is required for both branches.'],
  ['^(A|B)2$',['A2','B2','A','C2','B22'],'^(A|B)[0-9]+$'])
 const notices=lines(96,i=>pad(i,3)+' '+(i%5===0?i%2?'Delay':'DELAY':'Clear')+' Pier '+i%9)
-exercise('G1','Locate a message','Find every delay in arrivals.log regardless of capitalization. Save the matching lines with their original line numbers and colons in delays.txt.','grep cat',
+exercise('Locate a message','Find every delay in arrivals.log regardless of capitalization. Save the matching lines with their original line numbers and colons in delays.txt.','grep cat',
  {'Include the correct source line numbers':eq('delays.txt',notices.map((s,i)=>(i+1)+':'+s).filter(s=>/delay/i.test(s)).join('\n'))},
  'grep -in delay arrivals.log > delays.txt','Do the numbers belong to the original file or a filtered list?','Numbering the original lines makes the search reproducible.',[
  ['Ignore letter case',"grep -i dock notes\nDock ✓   DOCK ✓   dock ✓",'Use -i to match upper and lower case. grep keeps the original text when printing a match.'],
  ['Keep the address',"grep -n dock notes\n17:dock open",'The number before the colon is the original line number. Combine short options after one dash. Number rows before filtering so the references stay accurate.']],
  ()=>put('arrivals.log',notices.join('\n')),['grep -in red file','What does 8:RED mean?','Source line 8','Eighth match','-n reports the original line number.'])
 const tags=lines(84,i=>['A.1','AX1','A.1 OLD','A.1','A.12','A-1','old A.1'][i%7])
-exercise('G2','Count literal labels','Count lines in tags.txt containing exactly the label A.1 with its literal period. Save only the count in count.txt.','grep cat',
+exercise('Count literal labels','Count lines in tags.txt containing exactly the label A.1 with its literal period. Save only the count in count.txt.','grep cat',
  {'Count complete labels':eq('count.txt',String(tags.filter(x=>x==='A.1').length))},
  "grep -Fxc 'A.1' tags.txt > count.txt",'The period has a special meaning in a pattern. Is the whole line a label?','Fixed-string matching is helpful when an identifier contains punctuation.',[
  ['Take text literally',"grep -F 'B.2' labels\nB.2 ✓    BX2 ×    B.22 ✓",'-F turns off pattern syntax. Partial matches still count unless you restrict the match to the entire line.'],
  ['Combine three switches',"-x  whole line\n-c  print the count\n-F  fixed text",'Combine the switches in any order. With -c the result is a count of matching lines.']],
  ()=>put('tags.txt',tags.join('\n')),['grep -F "B.2" labels','Does B.22 match?','Yes','No','-F makes the dot literal. Add -x to require the entire line.'])
 const alerts=lines(90,i=>'ID-'+pad(i)+' '+(i%3?'ROUTINE':'ACTION'))
-exercise('G3','Remove routine traffic','In alerts.log drop every line containing ROUTINE. Save the other lines in order in review.txt.','grep cat',
+exercise('Remove routine traffic','In alerts.log drop every line containing ROUTINE. Save the other lines in order in review.txt.','grep cat',
  {'Preserve the nonroutine records':eq('review.txt',alerts.filter(s=>!s.includes('ROUTINE')).join('\n'))},
  'grep -v ROUTINE alerts.log > review.txt','Sometimes it is easier to name the rows you want to exclude.','Inverting a match keeps the other lines.',[
  ['Flip the selection','grep -v OLD list\nOLD ×    NEW ✓    HOLD ×','-v reverses the result for each line. Watch for substrings. HOLD also contains OLD.'],
@@ -604,13 +776,13 @@ function treeFixture(){
  }
  mkdir('yard/seal-box.txt')
 }
-exercise('F1','Search names and types','Under yard, find regular files whose names start with seal- and end in .txt. Save their sorted paths including yard/ in paths.txt. Ignore the directory disguised as a text file.','find sort cat',
+exercise('Search names and types','Under yard, find regular files whose names start with seal- and end in .txt. Save their sorted paths including yard/ in paths.txt. Ignore the directory disguised as a text file.','find sort cat',
  {'Keep only matching regular files':eq('paths.txt',lines(8,i=>'yard/row-'+pad(i*9)+'/seal-'+i*9+'.txt').sort().join('\n'))},
  "find yard -type f -name 'seal-*.txt' | sort > paths.txt",'A matching name can also belong to a directory.','find can check the kind of entry and the name together.',[
  ['Start at a folder','find yard\nyard/\n└─ row-01/\n   └─ archive/','find walks the starting point and its descendants. -type f keeps regular files. -type d keeps directories.'],
  ['Match names',"find yard -type f -name 'box*.txt' | sort",'-name tests the final name with a shell-style glob. Quote the star so find receives it. sort puts the resulting paths in order.']],
  treeFixture,['find yard -type d','Can seal-box.txt appear?','Yes, if it is a folder','Never','A suffix alone cannot determine file type.'])
-exercise('F2','Limit the search depth','Find directories named review under yard, ignoring capitalization. Stay within two levels of yard. Save the sorted paths in reviews.txt.','find sort cat',
+exercise('Limit the search depth','Find directories named review under yard, ignoring capitalization. Stay within two levels of yard. Save the sorted paths in reviews.txt.','find sort cat',
  {'Exclude deep archive folders':eq('reviews.txt',lines(9,i=>'yard/row-'+pad(i*8)+'/Review').join('\n'))},
  "find yard -maxdepth 2 -type d -iname review | sort > reviews.txt",'Start counting at zero. Check the capitalization of folder names.','Depth limits keep an archive below the search boundary out of the result.',[
  ['Count steps','yard           0\n└─ row         1\n   └─ log      2','-maxdepth N limits how far find descends. Specify it just after the starting folder.'],
@@ -618,19 +790,19 @@ exercise('F2','Limit the search depth','Find directories named review under yard
  ()=>{treeFixture();for(let i=1;i<=72;i++)mkdir('yard/row-'+pad(i)+'/archive/review')},['find yard -maxdepth 1','Can yard/a/b match?','No','Yes','The starting directory is level zero.'])
 const ledger=lines(96,i=>pad(i)+'|'+['EAST','WEST','SOUTH'][i%3]+'|BOX-'+pad((i*11)%29)+'|'+(i%4?'WAIT':'READY'))
 const sample=()=>put('ledger.txt',ledger.join('\n'))
-exercise('D1','Cut out a column','ledger.txt has sequence, zone, box and status separated by bars. Save just the box field from every line in boxes.txt. Keep duplicates and input order.','head cut',
+exercise('Cut out a column','ledger.txt has sequence, zone, box and status separated by bars. Save just the box field from every line in boxes.txt. Keep duplicates and input order.','head cut',
  {'Write all 96 box IDs':eq('boxes.txt',ledger.map(s=>s.split('|')[2]).join('\n'))},
  "cut -d '|' -f 3 ledger.txt > boxes.txt",'Count fields from one.','A delimiter separates columns and stays outside the selected value.',[
  ['Inspect a record','head -n 2 ledger.txt\n01|WEST|BOX-11|WAIT\n 1   2     3     4','head prints the beginning of a file. Locate the column you need in a sample first.'],
  ['Select by number',"cut -d '|' -f 2 ledger.txt",'-d names the delimiter, -f the field number. Keep the bar quoted. This example prints zones.']],sample,
  ['A|B|C','What is field 2?','B','C','cut starts at 1.'])
-exercise('D2','Sort and deduplicate','Extract the zone column from ledger.txt. Write the distinct zones to zones.txt in alphabetical order.','cut sort uniq',
+exercise('Sort and deduplicate','Extract the zone column from ledger.txt. Write the distinct zones to zones.txt in alphabetical order.','cut sort uniq',
  {'Produce a sorted unique list':eq('zones.txt','EAST\nSOUTH\nWEST')},
  "cut -d '|' -f 2 ledger.txt | sort -u > zones.txt",'Repeats are scattered. Think about the input order before using uniq.','Sorting first groups identical lines.',[
  ['Bring matches together','B A B → sort → A B B','sort compares entire lines. Pick the column you care about first.'],
  ['Keep one copy','sort -u list\nsort list | uniq','Both commands produce sorted unique lines here. Plain uniq only combines adjacent repeats.']],sample,
  ['B A B → uniq','How many lines remain?','3','2','The repeated lines were separated.'])
-exercise('D3','Choose rows with awk','In ledger.txt select rows whose zone is WEST and status is READY. Print only the box field, one per line in original order, to west.txt.','head awk',
+exercise('Choose rows with awk','In ledger.txt select rows whose zone is WEST and status is READY. Print only the box field, one per line in original order, to west.txt.','head awk',
  {'Save the exact matching fields':eq('west.txt',ledger.filter(s=>s.includes('|WEST|')&&s.endsWith('|READY')).map(s=>s.split('|')[2]).join('\n'))},
  `awk -F '|' '$2 == "WEST" && $4 == "READY" { print $3 }' ledger.txt > west.txt`,'Decide which fields select rows and which field becomes the output.','awk evaluates a condition per record, then runs the action for matches.',[
  ['Name fields with a dollar sign',`awk -F '|' '{ print $2 }' ledger.txt`,'-F sets the field separator. Single quotes protect the program. The braces enclose an action. $2 selects the second field.'],
@@ -653,7 +825,7 @@ const sections=[
  ['Dispatch puzzles',[33,34,35,36,37,38,39,40]]
 ]
 const courseOrder=sections.flatMap(([,group])=>group)
-const missionNumber=i=>additions.get(i)??(i===pathLesson?'01B':pad(i+1))
+const missionNumber=i=>pad(courseOrder.indexOf(i)+1)
 const isPuzzle=i=>i>=33&&i<=40
 
 let state={level:0,done:[],seen:[],cwd:home,free:[]}
@@ -1364,21 +1536,6 @@ function scriptOK(i){
  return cases[i].every(([a,out])=>bashLesson(body,a).value===out)
  }catch{return false}
 }
-Object.assign(guide,{
- mkdir:'mkdir folder creates a directory.',touch:'touch file creates an empty file if absent.',cp:'cp source destination copies a file. Multiple sources need a directory last.',mv:'mv old new renames a file.',rm:'rm file removes a virtual file.',rmdir:'rmdir folder removes an empty directory.',
- echo:R`echo 'Gate open' displays one line. Use > to save or >> to append. Bash echo -e 'A\nB' prints two lines.`,
- printf:R`printf '%s\n' red blue prints one argument per line. Use %03d for three decimal positions.`,
- tee:'Pipe text into tee copy.txt to display and save it.',diff:'diff old new compares corresponding rows. Try -u for minus and plus.',uniq:'uniq -d file prints adjacent repeated groups once.',find:"find folder -type f -name '*.txt' lists nested files.",gzip:'gzip -dc parcel.gz prints the unpacked data.',gunzip:'gunzip copy.gz replaces a gzip copy with its contents.',tar:'tar -xjf bundle.tar.bz2 or tar -xzf bundle.tar.gz extracts the practice bundle.',unzip:'unzip parcel.zip unpacks the practice ZIP.',file:'file name inspects a practice parcel.',curl:'curl -o output file:///etc/hostname reads a simulated local URL.',
- stat:"stat path shows owner and mode. stat -c '%a %n' path prints mode and name.",chmod:'chmod u+r name adds owner read access. chmod +x name adds execute access for all three classes with this lab’s 022 mask. chmod 755 name sets the whole mode.',ln:'ln source name creates a hard link. Add -s for a symbolic link.',readlink:'readlink name prints the stored target.',
- nano:'nano name opens the practice editor. Search, edit and Save.',vim:'vim name opens the shared practice editor. Vim key bindings are outside this simulation.',ps:'ps -p "$$" -o comm= prints the current shell name.',sh:'sh enters the simulated child shell.',exit:'exit returns to the parent.',sleep:'sleep 120 & starts a virtual timer.', 'ssh-keygen':'ssh-keygen -t ed25519 -f demo creates mock files. ssh-keygen -lf demo.pub displays a practice label.',
- uname:'uname -r prints the release. uname -m prints architecture.',df:'df --output=fstype . shows the example filesystem type.',du:'du -s parcels/* summarizes each folder.',ip:'ip -4 address show scope host selects sample host addresses.',ss:'ss -lnt shows simulated TCP listeners.',tail:'tail -n 5 file selects the final five lines.',head:'head -n 5 file selects the first five lines.',cut:"cut -d '|' -f 2 selects field two.",sort:'sort -n sorts numbers. sort -u keeps distinct lines.',wc:'wc -l counts lines.',bash:'bash file.sh arguments runs a practice script.',
- awk:"awk -F '|' -f program.awk file reads delimited rows. Inline actions support field tests, print and the lesson’s last-status loop.",comm:'comm -23 a b keeps only lines unique to a. -13 keeps only those unique to b. Sort both lists first.',
- sed:R`sed -e 's/\r$//' -e 's/\t|/|/' file removes a trailing carriage return and a tab before a bar. These are the two simulated substitutions.`
-})
-guide.ls+=' Use -l for a long listing, -i for inodes and -d for a directory itself. Combine options with ls -la or ls -al. Read the first ten characters as TUGO (Type, User, Group, Other).'
-guide.cat+=' Use -A to reveal tabs (^I), carriage returns (^M) and line endings ($).'
-guide.grep="Search plain text or patterns with grep 'pattern' file. Use -E for extended patterns, -F for literal text, -x for whole lines, -i to ignore case, -n to show line numbers, -v to invert, -r to descend, -l for filenames or -c to count."
-guide.find="Try find folder -type f -name '*.txt'. Use d for directories, l for links, -iname for case-insensitive names and -maxdepth 1 for one level." 
 
 </script>
 <script>
@@ -1474,10 +1631,17 @@ function openPanel(title,body=''){
  $('#content').innerHTML='<h2>'+title+'</h2>'+body
  if(!modal.open)modal.showModal()
 }
-function showGuide(k){openPanel('Command guide','<p>Click a command to see an example. The simulated shell supports these commands and the options shown here.</p><p id="example"></p><div id="manualLink"></div><div class="chips"></div><small>Use ↑ and ↓ for history, Tab for completion and Ctrl+L to clear.</small>')
- for(const name of Object.keys(guide))button($('#content .chips'),name,()=>showGuide(name))
- $('#example').textContent=guide[k]||''
- button($('#manualLink'),k&&pages[k]?'Read full reference · '+k:'Browse bundled manuals',()=>manuals(pages[k]?k:'ls'))
+function showGuide(k){
+ openPanel(k?'Command guide · '+esc(k):'Command guide',
+   '<p>Choose a command to see its syntax. Replace sample filenames with files from your workspace.</p><div id="guideEntry"></div><div id="manualLink"></div><div class="chips"></div><small>Use ↑ and ↓ for history, Tab for completion and Ctrl+L to clear.</small>')
+ if(k){
+   const [description,...examples]=entries[k]
+   $('#guideEntry').innerHTML='<p id="example">'+esc(description)+'</p>'+
+     examples.map(([command,note])=>'<div class="syntax"><code>'+esc(command)+'</code><small>'+esc(note)+'</small></div>').join('')
+ }
+ const page=k==='gunzip'?'gzip':k
+ button($('#manualLink'),page&&pages[page]?'Read full reference · '+page:'Browse bundled manuals',()=>manuals(pages[page]?page:'ls'))
+ for(const name of Object.keys(entries).sort())button($('#content .chips'),name,()=>showGuide(name))
 }
 function browse(dir=state.cwd){
  openPanel('Files','<p>'+esc(dir)+'</p><small>Read-only preview • includes hidden entries</small>')
@@ -1741,7 +1905,7 @@ function missionsPanel(){
  const box=document.createElement('details')
  box.open=group.includes(state.level)
  const title=document.createElement('summary')
- title.textContent=label+" · "+group.filter(l=>state.done.includes(l)).length+"/"+group.length
+ title.textContent=missionNumber(group[0])+'–'+missionNumber(group.at(-1))+'  '+label+' · '+group.filter(l=>state.done.includes(l)).length+"/"+group.length
  box.append(title)
  for(const l of group){
  button(box,missionNumber(l)+'  '+missions[l][0]+(state.done.includes(l)?' ✓':''),()=>start(l))
@@ -1829,7 +1993,7 @@ function render(){
  const l=state.level,m=missions[l]
  try{localStorage.setItem(key,JSON.stringify({level:l,done:state.done,free:state.free}));localStorage.setItem(savedKey(l),JSON.stringify(state))}catch{persistent=false}
  $('#score').textContent=100*state.done.filter(x=>!state.free.includes(x)).length+' XP'
- $('#num').textContent=(isPuzzle(l)?'PUZZLE ':'MISSION ')+missionNumber(l)+' · '+(courseOrder.indexOf(l)+1)+' of '+missions.length
+ $('#num').textContent=(isPuzzle(l)?'PUZZLE ':'MISSION ')+missionNumber(l)+' of '+missions.length
  $('#reward').textContent=state.done.includes(l)?'✓ Completed':state.free.includes(l)?'Practice':'+100 XP'
  $('#sectionName').textContent=sections.find(([,ids])=>ids.includes(l))[0]
  $('#title').textContent=m[0];$('#brief').textContent=m[1]
@@ -1850,6 +2014,7 @@ function welcome(){
  render()
 }
 function start(l){
+ hideCompletion()
  if(l!==state.level)restore(l)
  modal.close()
  for(const id of defaultLayout)$('#'+id).hidden=false
@@ -1890,10 +2055,34 @@ function checkWork(){
  state.celebrated=true
  const earned=state.done.includes(l)||state.free.includes(l)?0:100
  if(!state.done.includes(l))state.done.push(l)
- render();openPanel('Mission complete','<em>+'+earned+' XP · '+state.done.length+' of '+missions.length+' missions complete</em><p>'+m[6]+'</p>')
- button($('#content'),'Stay and review',()=>modal.close())
+ render()
+ showCompletion(l,earned)
+}
+function hideCompletion(){
+ $('#completion').hidden=true
+ $('#recap').hidden=true
+ $('#showRecap').setAttribute('aria-expanded','false')
+}
+function showCompletion(l,earned){
  const next=lines(missions.length,i=>courseOrder[(courseOrder.indexOf(l)+i)%missions.length]).find(i=>!state.done.includes(i))
- button($('#content'),next===undefined?'Review missions':'Next mission →',()=>next===undefined?missionsPanel():start(next)).className='primary'
+ const reward=earned?' +'+earned+' XP':state.free.includes(l)?' Practice':''
+ $('#receipt').textContent='✓ Mission '+missionNumber(l)+' complete'+reward
+ $('#recap').textContent=missions[l][6]
+ $('#recap').hidden=true
+ $('#showRecap').setAttribute('aria-expanded','false')
+ $('#advanceMission').textContent=next===undefined?'Map':'Next →'
+ $('#advanceMission').onclick=()=>{
+   hideCompletion()
+   if(next===undefined)missionsPanel()
+   else start(next)
+ }
+ $('#completion').hidden=false
+}
+$('#dismissReceipt').onclick=hideCompletion
+$('#showRecap').onclick=()=>{
+ const recap=$('#recap')
+ recap.hidden=!recap.hidden
+ $('#showRecap').setAttribute('aria-expanded',String(!recap.hidden))
 }
 $('form').onsubmit=e=>{
  e.preventDefault();const s=cmd.value;cmd.value='';print($('#prompt').textContent+' '+s,'violet')
