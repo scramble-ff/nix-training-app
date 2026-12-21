@@ -194,6 +194,104 @@ header svg{width:29px;height:29px}
 #trialPattern{width:100%;border:1px solid #70609b;border-radius:6px;padding:8px;font:16px var(--mono)}
 #trialPattern:focus{outline:2px solid var(--mint)}
 #previewRows{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 var(--mono);background:#080e23;border-radius:8px;padding:10px}
+#explorer{--line:#333e60;--surface:#161d36;width:min(1110px,96vw);max-width:96vw;height:min(690px,90vh);height:min(690px,90dvh);max-height:94dvh;padding:0;overflow:hidden;background:#10162a}
+#explorer[open]{display:flex;flex-direction:column}
+#explorer button{margin:0;background:transparent;border:1px solid transparent;gap:8px;min-width:34px;min-height:34px;padding:5px 8px;color:#dae1fa}
+#explorer button:hover:not(:disabled){background:#283354}
+#explorer button:focus-visible,#explorer input:focus,#explorer select:focus,#fxText:focus{outline:2px solid var(--mint);outline-offset:-2px}
+#explorer button[aria-pressed=true],#explorer button[aria-current=true]{background:#223e50;border-color:#417263;color:var(--mint)}
+#explorer button:disabled{opacity:.32}
+.fxTitle,.fxTools,.fxFilters,.fxGroup,#fxCrumbs,.fxPreviewBar{display:flex;align-items:center;gap:8px}
+.fxTitle,.fxTools,.fxFilters{border-bottom:1px solid var(--line);padding:10px 14px;flex:none}
+.fxTitle{background:#222b49;padding-block:7px}
+.fxTitle svg{color:#ffbf71}
+.fxTitle small{font:12px var(--mono);margin-left:6px}
+.fxTools{background:var(--surface)}
+.fxGroup{gap:2px}
+#explorer .fxGroup button{font-size:20px;line-height:1}
+#fxCrumbs{padding:2px 4px;flex:1;min-width:0;overflow:auto;gap:0;background:#0b1022;border:1px solid var(--line);border-radius:8px;scrollbar-width:thin}
+#explorer #fxCrumbs button{font:13px var(--mono);white-space:nowrap;flex:none}
+#fxCrumbs button+button:before{content:"/";color:#7284a9;margin-right:3px}
+#fxCrumbs button:nth-child(2):before{content:none}
+#fxCrumbs button:last-child{color:var(--mint)}
+.fxBody{display:grid;grid-template-columns:174px minmax(0,1fr) minmax(275px,31%);flex:1;min-height:0;position:relative}
+#fxPlaces,#fxItems,#fxPreview,#fxText{overflow:auto;scrollbar-color:#46547e transparent;scrollbar-width:thin}
+#fxPlaces{border-right:1px solid var(--line);background:var(--surface);padding:4px 10px 16px}
+#fxPlaces h3{margin:16px 8px 8px}
+#explorer #fxPlaces button{width:100%;justify-content:flex-start;min-height:40px;text-align:left}
+#fxPlaces span,.fxName,#fxStatus{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#fxPlaces svg{color:#acbbef}
+#fxPlaces .fxGlyph{width:21px;height:20px}
+.fxMain,#fxPreview{display:flex;flex-direction:column;min-height:0;min-width:0}
+.fxFilters{flex-wrap:wrap}
+#fxSearch,#fxSort,#explorer #fxHidden{height:36px;border:1px solid #414d70;border-radius:7px;font-size:13px;padding:6px 9px}
+#fxSearch,#fxSort{color:#e1e8ff;background:#0b1022;color-scheme:dark}
+#fxSearch::placeholder{color:#aab6d5}
+#fxHidden:before{content:"";width:9px;height:9px;border-radius:50%;border:1px solid currentColor}
+#fxHidden[aria-pressed=true]:before{background:currentColor}
+#fxItems{flex:1;align-content:start;padding:8px;min-height:0}
+#fxItems.fxGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:4px}
+#explorer .fxGrid button{flex-direction:column;justify-content:flex-start;padding:14px 5px;gap:6px;font-size:13px;min-width:0}
+.fxGrid .fxName{display:-webkit-box;white-space:normal;overflow-wrap:anywhere;-webkit-line-clamp:3;-webkit-box-orient:vertical;max-width:100%}
+.fxGrid small{display:none}
+.fxGlyph{width:48px;height:44px}
+#explorer .fxList button,#fxColumns{display:grid;grid-template-columns:minmax(0,1fr) 78px 70px;gap:8px;text-align:left;width:100%;min-height:40px}
+#fxColumns{padding:8px 17px;align-items:center;color:var(--dim);font-size:12px;border-bottom:1px solid var(--line)}
+.fxList .fxGlyph{width:27px;height:26px}
+.fxList .fxLabel{display:flex;align-items:center;gap:10px;min-width:0}
+.fxList small:last-child,#fxColumns span:last-child{text-align:right}
+.fxGrid .fxLabel{display:contents}
+.fxDot .fxGlyph{opacity:.62}
+#fxStatus{border-top:1px solid var(--line);padding:9px 16px;color:var(--dim);font-size:13px}
+#fxItems p{text-align:center;grid-column:1/-1;padding:24px 0}
+#fxPreview{border-left:1px solid var(--line);background:var(--surface);padding:12px 16px;gap:10px}
+.fxPreviewBar{flex:none;font-size:13px;color:#bec9e4}
+#fxMeta{overflow-wrap:anywhere}
+#fxMeta strong{display:block;font-size:16px;line-height:1.4}
+#fxMeta .fxGlyph{width:60px;height:55px;margin:6px 0}
+#fxMeta dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;font-size:13px;margin:10px 0 2px}
+#fxMeta dt{color:var(--dim)}
+#fxMeta dd{margin:0;font-family:var(--mono)}
+#explorer #fxText{flex:1;min-height:125px;margin:0;font-size:13px;color:#e1e8ff;tab-size:4}
+#explorer #fxText.bad{color:#ff9bb2}
+.fxWide #fxPreview{position:absolute;inset:0;border:0;z-index:1}
+.fxWide #fxMeta .fxGlyph{display:none}
+.fxWide #fxMeta dl{display:flex;gap:8px 14px;flex-wrap:wrap}
+@media(max-width:945px){
+ .fxBody{grid-template-columns:150px minmax(0,1fr)}
+ #fxPreview{display:none}
+ .fxSelected #fxPreview{display:flex;position:absolute;inset:0;border:0;z-index:1}
+ #explorer #fxExpand{display:none}
+}
+@media(max-width:660px){
+ #explorer{height:94dvh}
+ .fxTitle,.fxTools,.fxFilters{padding:5px 8px;gap:4px}
+ .fxTools{flex-wrap:wrap;justify-content:space-between}
+ #fxCrumbs{order:3;flex-basis:100%}
+ .fxBody{display:flex;flex-direction:column}
+ #fxPlaces{display:flex;gap:4px;flex:none;overflow:auto;padding:4px 8px;border:0;border-bottom:1px solid var(--line)}
+ #fxPlaces h3{display:none}
+ #explorer #fxPlaces button{width:auto;max-width:170px;flex:none}
+ .fxMain{flex:1}
+ #explorer button,#fxSearch,#fxSort,#explorer #fxHidden{min-height:42px}
+ #explorer .fxGroup button,#explorer #fxClose{min-width:42px}
+ #fxSearch{font-size:16px;min-width:80px}
+ #fxSort,#explorer #fxHidden{padding:4px;font-size:12px}
+ #fxItems.fxGrid{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}
+ #explorer .fxList button,#fxColumns{grid-template-columns:minmax(0,1fr) 65px}
+ .fxList small:first-of-type,#fxColumns span:nth-child(2){display:none}
+ .fxTitle small{font-size:11px}
+}
+@media(max-height:480px){
+ #explorer{height:96dvh}
+ .fxTools{flex-wrap:nowrap}
+ #fxCrumbs{order:0;flex:1}
+ #fxPlaces{display:none}
+ .fxBody{grid-template-columns:minmax(0,1fr)}
+ #fxPreview{display:none}
+ .fxSelected #fxPreview{display:flex;position:absolute;inset:0;z-index:1}
+}
+
 </style>
 <canvas aria-hidden="true"></canvas>
 <aside id="completion" hidden aria-label="Mission result">
@@ -240,6 +338,49 @@ header svg{width:29px;height:29px}
 <footer><button id="hint">Hint</button><button id="solution" class="bare">Solution</button><button class="primary push" id="submit">Check work</button></footer></section>
 </main>
 <nav aria-label="Dock"></nav>
+<dialog id="explorer" aria-labelledby="filesTitle">
+ <div class="fxTitle">
+  <i data-icon="Files"></i><strong id="filesTitle">Files</strong>
+  <small id="fxScope"></small>
+  <button class="push" id="fxClose" aria-label="Close Files">✕</button>
+ </div>
+ <div class="fxTools">
+  <div class="fxGroup">
+   <button id="fxBack" title="Back (Alt + Left)" aria-label="Back">←</button>
+   <button id="fxForward" title="Forward (Alt + Right)" aria-label="Forward">→</button>
+   <button id="fxUp" title="Parent folder (Alt + Up)" aria-label="Parent folder">↑</button>
+  </div>
+  <div id="fxCrumbs" role="group" aria-label="Folder path"></div>
+  <div class="fxGroup fxViews">
+   <button id="fxGrid" title="Icon view" aria-label="Icon view"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M2 2h7v7H2zM11 2h7v7h-7zM2 11h7v7H2zM11 11h7v7h-7z"/></svg></button>
+   <button id="fxList" title="List view" aria-label="List view"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 4h3m3 0h12M1 10h3m3 0h12M1 16h3m3 0h12"/></svg></button>
+  </div>
+ </div>
+ <div class="fxBody" id="fxBody">
+  <aside id="fxPlaces" aria-label="Places"></aside>
+  <div class="fxMain" id="fxMain">
+   <div class="fxFilters">
+    <input id="fxSearch" type="search" placeholder="Filter this folder" aria-label="Filter names in this folder" spellcheck="false" autocapitalize="off" autocomplete="off">
+    <select id="fxSort" aria-label="Sort files">
+     <option value="name">Name ↑</option><option value="reverse">Name ↓</option><option value="type">Type</option><option value="size">Size ↓</option>
+    </select>
+    <button id="fxHidden" title="Show hidden names (Ctrl + H)" aria-pressed="true">Hidden</button>
+   </div>
+   <div id="fxColumns" aria-hidden="true"><span>Name</span><span>Type</span><span>Size</span></div>
+   <div id="fxItems" role="group" aria-label="Folder contents"></div>
+   <div id="fxStatus" role="status"></div>
+  </div>
+  <aside id="fxPreview" aria-label="Details and preview">
+   <div class="fxPreviewBar"><strong id="fxHeading">Details</strong>
+    <button class="push" id="fxExpand" aria-label="Expand preview" title="Expand preview">⛶</button>
+    <button id="fxReturn" aria-label="Close preview" title="Close preview">✕</button>
+   </div>
+   <div id="fxMeta"></div>
+   <pre id="fxText" tabindex="0" aria-label="File contents"></pre>
+  </aside>
+ </div>
+</dialog>
+
 <dialog id="panel"><button class="bare" style="float:right" aria-label="Close" onclick="this.parentElement.close()">✕</button><div id="content"></div></dialog>
 <dialog id="intro" aria-labelledby="introTitle">
  <div class="bar"><span class="label">NIGHT SHIFT</span><button class="push" id="skipIntro" autofocus>Skip intro</button></div>
@@ -1954,15 +2095,187 @@ function showGuide(k){
  button($('#manualLink'),page&&pages[page]?'Read full reference · '+page:'Browse bundled manuals',()=>manuals(pages[page]?page:'ls'))
  for(const name of Object.keys(entries).sort())button($('#content .chips'),name,()=>showGuide(name))
 }
-function browse(dir=state.cwd){
- openPanel('Files','<p>'+esc(dir)+'</p><small>Read-only preview • includes hidden entries</small>')
- if(dir!=='/')button($('#content'),'↑ Parent folder',()=>browse(dir.slice(0,dir.lastIndexOf('/'))||'/'))
- for(const name of files[dir]){
- const full=path(dir+'/'+name),folder=Array.isArray(files[full])
- button($('#content'),name+(folder?'/':''),()=>{if(folder)return browse(full)
- openPanel(esc(name),'<pre></pre>');try{$('#content pre').textContent=read(full)}catch(e){$('#content pre').textContent=e.message}button($('#content'),'Back',()=>browse(dir))})
- }
+// A local view of the current virtual volume. Never invoke shell commands here.
+function explorerKind(p){
+ if(state.links[p])return 'Link'
+ if(Array.isArray(files[p]))return 'Folder'
+ if(/\.(sh|awk)$/i.test(p))return 'Script'
+ if(/\.(gz|bz2|zip|tar)$/i.test(p))return 'Archive'
+ if(/\.(csv|tsv)$/i.test(p))return 'Table'
+ if(/\.log$/i.test(p))return 'Log'
+ return 'File'
 }
+function explorerGlyph(kind){
+ const art={
+  Folder:'<path fill="#d99142" d="M3 9h17l5 5h28v28H3z"/><path fill="#fff1cb" d="M7 17h42v8H7z"/><path fill="#ffca73" d="M3 20h51l-3 23H5z"/><path fill="#ffe4ab" d="M3 20h51v3H3z"/>',
+  Script:'<path d="m23 23-5 5 5 5m10-10 5 5-5 5m-3-13-4 16"/>',
+  Archive:'<path stroke-dasharray="3 2" stroke-width="6" d="M26 7v18"/><path d="M23 26h6v8h-6z"/>',
+  Table:'<path d="M17 21h22v15H17zM17 28h22M25 21v15"/>',
+  Link:'<path d="M18 35v-4q0-7 8-7h10m-6-6 6 6-6 6"/>',
+  Log:'<path d="M17 21h3m4 0h14m-21 7h3m4 0h14m-21 7h3m4 0h10"/>',
+  File:'<path d="M18 21h19M18 28h19M18 35h12"/>'
+ }
+ const color={File:'#a8caff',Script:'#6defce',Archive:'#f7a3bc',Table:'#92e2ad',Link:'#c8a7ff',Log:'#96daff'}[kind]
+ const sheet='<path fill="'+color+'" d="M11 4h23l11 11v29H11z"/><path fill="#ffffff88" d="M34 4v11h11z"/><g fill="none" stroke="#233455" stroke-width="2.5">'+art[kind]+'</g>'
+ return '<svg class="fxGlyph" viewBox="0 0 56 48" aria-hidden="true">'+(kind==='Folder'?art.Folder:sheet)+'</svg>'
+}
+function browse(dir=state.cwd){
+ const win=$('#explorer'),body=$('#fxBody'),items=$('#fxItems'),search=$('#fxSearch'),sort=$('#fxSort')
+ const history=[dir],places=$('#fxPlaces'),crumbs=$('#fxCrumbs')
+ const narrow=globalThis.matchMedia?.('(max-width:945px), (max-height:480px)')
+ let index=0,showHidden=true,grid=true,chosen=null,expanded=false,rows=[]
+ const encoder=new TextEncoder()
+ const compare=new Intl.Collator('en',{numeric:true})
+ const sizeLabel=n=>n<1024?n+' B':(n/1024).toFixed(1)+' KiB'
+ const push=(where,name,fn,description)=>{
+   const b=button(where,name,fn)
+   b.title=description||name
+   return b
+ }
+ function layout(){
+   body.className='fxBody'+(chosen?' fxSelected':'')+(expanded?' fxWide':'')
+   const overlay=!!chosen&&(expanded||!!narrow?.matches)
+   places.inert=overlay;$('#fxMain').inert=overlay
+   $('#fxExpand').textContent=expanded?'⤡':'⛶'
+   $('#fxExpand').title=expanded?'Shrink preview':'Expand preview'
+   $('#fxExpand').setAttribute('aria-label',$('#fxExpand').title)
+ }
+ function details(entry){
+   const p=entry?.p||dir,kind=explorerKind(p),info=fileInfo(p)
+   if(chosen)chosen.setAttribute('aria-pressed','false')
+   chosen=entry?.button||null
+   if(chosen)chosen.setAttribute('aria-pressed','true')
+   expanded=false;layout()
+   $('#fxHeading').textContent=entry?'Preview':'Current folder'
+   $('#fxReturn').hidden=$('#fxExpand').hidden=!entry
+   const properties=[
+     [kind==='Folder'?'Contents':'Size',kind==='Folder'?files[p].length+' items':info.size+' B'],
+     ['Owner',info.owner[0]],['Group',info.owner[1]],['Mode',info.field+' ('+info.digits+')'],['Inode',state.ids[p]]
+   ]
+   if(kind==='Link')properties.push(['Target',state.links[p]])
+   $('#fxMeta').innerHTML=explorerGlyph(kind)+'<strong>'+esc(base(p)||'File system')+'</strong><small>'+esc(p)+'</small><dl>'+
+     properties.map(([label,val])=>'<dt>'+label+'</dt><dd>'+esc(val)+'</dd>').join('')+'</dl>'
+   const preview=$('#fxText')
+   preview.hidden=!entry;preview.className='';preview.textContent=''
+   if(entry){
+     try{preview.textContent=read(p)||'(Empty file)'}
+     catch(e){preview.className='bad';preview.textContent=e.message}
+     if(narrow?.matches)$('#fxReturn').focus()
+   }
+   preview.scrollTop=0;$('#fxPreview').scrollTop=0
+ }
+ function closePreview(){
+   const previous=chosen
+   details(null);previous?.focus()
+ }
+ function draw(){
+   details(null)
+   const query=search.value.toLowerCase()
+   const visible=rows.filter(r=>(showHidden||!r.name.startsWith('.'))&&r.name.toLowerCase().includes(query))
+   visible.sort((a,b)=>{
+     if(a.folder!==b.folder)return a.folder?-1:1
+     const order=sort.value==='size'?b.size-a.size:sort.value==='type'?compare.compare(a.kind,b.kind):0
+     return order||compare.compare(a.name,b.name)*(sort.value==='reverse'?-1:1)
+   })
+   $('#fxColumns').hidden=grid
+   $('#fxGrid').setAttribute('aria-pressed',String(grid));$('#fxList').setAttribute('aria-pressed',String(!grid))
+   $('#fxHidden').setAttribute('aria-pressed',String(showHidden))
+   items.replaceChildren();items.className=grid?'fxGrid':'fxList'
+   for(const row of visible){
+     const b=push(items,row.name,()=>row.folder?go(row.p):details(row))
+     row.button=b
+     const size=row.folder?'—':sizeLabel(row.size)
+     b.setAttribute('aria-label',row.name+', '+row.kind+(row.folder?'':', '+size))
+     if(!row.folder)b.setAttribute('aria-pressed','false')
+     if(row.name.startsWith('.'))b.className='fxDot'
+     b.innerHTML='<span class="fxLabel">'+explorerGlyph(row.kind)+'<span class="fxName">'+esc(row.name)+'</span></span><small>'+row.kind+'</small><small>'+size+'</small>'
+   }
+   if(!visible.length)items.innerHTML='<p>'+(query?'No names match your filter.':rows.length?'Only hidden items here. Turn on Hidden to see them.':'This folder is empty.')+'</p>'
+   items.scrollTop=0
+   $('#fxStatus').textContent=visible.length+(visible.length!==rows.length?' of '+rows.length:'')+(rows.length===1?' item':' items')+'  ·  Read-only'
+ }
+ function location(){
+   search.value=''
+   $('#fxBack').disabled=index===0;$('#fxForward').disabled=index===history.length-1;$('#fxUp').disabled=dir==='/'
+   crumbs.replaceChildren()
+   let prefix=''
+   for(const part of ['',...dir.split('/').filter(Boolean)]){
+     if(part)prefix+='/'+part
+     const target=prefix||'/'
+     const b=push(crumbs,part||'/',()=>go(target),target)
+     if(target===dir)b.setAttribute('aria-current','location')
+   }
+   crumbs.scrollLeft=crumbs.scrollWidth
+   places.replaceChildren()
+   function heading(label){
+     const h=document.createElement('h3');h.textContent=label;places.append(h)
+   }
+   function place(label,p,glyph){
+     const b=push(places,label,()=>go(p),p)
+     b.innerHTML=glyph+'<span>'+esc(label)+'</span>'
+     b.setAttribute('aria-current',String(dir===p))
+   }
+   heading('Places')
+   place('Home',home,icon('Files'))
+   place('Terminal',state.cwd,icon('Terminal'))
+   place('File system','/',icon('Files'))
+   const folders=files[home].filter(n=>Array.isArray(files[abs(n)])&&!n.startsWith('.')).sort(compare.compare)
+   if(folders.length)heading('Home folders')
+   for(const n of folders)place(n,abs(n),explorerGlyph('Folder'))
+   rows=files[dir].map(name=>{
+     const p=(dir==='/'?'':dir)+'/'+name,kind=explorerKind(p),folder=kind==='Folder'
+     return {name,p,kind,folder,size:folder?0:encoder.encode(state.links[p]||files[p]).length}
+   })
+   draw()
+ }
+ function go(p){
+   if(p!==dir){history.splice(index+1);index=history.push(p)-1;dir=p}
+   location()
+   crumbs.children[crumbs.children.length-1].focus()
+ }
+ function move(by){
+   if(history[index+by]===undefined)return
+   index+=by;dir=history[index];location()
+ }
+ $('#fxScope').textContent=rangeSession?'Practice range':'Mission '+missionNumber(state.level)
+ $('#fxClose').onclick=()=>win.close()
+ $('#fxBack').onclick=()=>move(-1);$('#fxForward').onclick=()=>move(1)
+ $('#fxUp').onclick=()=>go(parentDir(dir))
+ $('#fxHidden').onclick=()=>{showHidden=!showHidden;draw()}
+ $('#fxGrid').onclick=()=>{grid=true;draw()}
+ $('#fxList').onclick=()=>{grid=false;draw()}
+ $('#fxExpand').onclick=()=>{expanded=!expanded;layout()}
+ $('#fxReturn').onclick=closePreview
+ search.oninput=sort.onchange=draw
+ sort.value='name'
+ items.onkeydown=e=>{
+   if(e.altKey||e.ctrlKey||e.metaKey)return
+   const list=Array.from(items.children),at=list.indexOf(e.target)
+   if(at<0)return
+   const width=grid?list.filter(b=>b.offsetTop===list[0].offsetTop).length:1
+   const next={Home:0,End:list.length-1,ArrowRight:at+1,ArrowLeft:at-1,ArrowUp:at-width,ArrowDown:at+width}
+   if(!Object.hasOwn(next,e.key))return
+   e.preventDefault()
+   list[Math.max(0,Math.min(next[e.key],list.length-1))].focus()
+ }
+ win.onkeydown=e=>{
+   if(e.ctrlKey&&e.key.toLowerCase()==='f'){
+     e.preventDefault()
+     if(chosen)closePreview()
+     search.focus();search.select()
+   }else if(e.altKey&&['ArrowLeft','ArrowRight','ArrowUp'].includes(e.key)){
+     e.preventDefault()
+     if(e.key==='ArrowUp')go(parentDir(dir))
+     else move(e.key==='ArrowLeft'?-1:1)
+   }else if(e.ctrlKey&&e.key.toLowerCase()==='h'){e.preventDefault();$('#fxHidden').onclick()}
+   else if(e.key==='Escape'&&chosen){e.preventDefault();closePreview()}
+ }
+ narrow?.addEventListener?.('change',layout)
+ win.onclose=()=>narrow?.removeEventListener?.('change',layout)
+ win.showModal()
+ location()
+}
+
 // Hints follow stable creation IDs. Each first hint names a decision, then a
 // separate, opt-in syntax clue illustrates the relevant operation.
 const syntaxHints=[
