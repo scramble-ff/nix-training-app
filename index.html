@@ -78,6 +78,24 @@ dialog:has(#code){width:min(740px,96%)}
 #lesson .flow span{white-space:pre-wrap}
 #query{background:#080e23;padding:10px;font-size:16px}
 #query:focus{outline:1px solid var(--mint)}
+
+.inspector{border-top:1px solid #414761;padding-top:14px;margin-top:14px}
+.inspector .chips{margin:12px 0}
+.inspector .flow{margin-bottom:10px}
+.tugo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tugo button{color:var(--mint);background:#101f33;padding:8px 2px;display:grid;gap:2px}
+.tugo button:nth-child(2){color:#b69aff}
+.tugo button:nth-child(3){color:#ffcd8d}
+.tugo button:nth-child(4){color:#8acbff}
+.tugo button.picked{border-color:currentColor;background:#263353}
+.tugo strong{font:700 16px var(--mono)}
+.tugo b{font:700 20px var(--mono);letter-spacing:1px}
+.tugo span{font-size:12px}
+#rawMode{font:14px/1.5 var(--mono);overflow-wrap:anywhere;margin-bottom:8px}
+#lesson #meaning{font-size:14px;color:#e0e6ff}
+#children,#refs{margin:8px 0}
+#memory .changed span{border-color:var(--mint);box-shadow:0 0 0 2px #64f5cf24}
+#memory p{font:14px/1.6 var(--mono);overflow-wrap:anywhere}
 </style>
 <canvas aria-hidden="true"></canvas>
 <header><svg viewBox="0 0 16 16" style="width:29px;height:29px"><path fill="#5ef5d3" d="M5 1h6v2h2v5h1v2h1v3h-3v2H4v-2H1v-3h1V8h1V3h2z"/><path fill="#101630" d="M5 3h6v2h1v7H4V5h1z"/><path fill="white" d="M5 5h2v2H5zm4 0h2v2H9zm-3 4h4v1h1v3H5v-3h1z"/><path fill="#ffc576" d="M7 7h2v1H7zm-4 7h4v2H3zm6 0h4v2H9z"/></svg><strong>BEGINNIX</strong><span> / Neon Harbor OS</span><em class="push" id="score"></em><span>• Simulator</span><time></time></header>
@@ -135,12 +153,14 @@ add('Find your bearings','Welcome to the night shift, Rook. Show your location, 
  'pwd\nls\ncd supplies\ncat handoff.txt','A folder is a destination. A text file is something to read.','A relative path starts where you stand. An absolute path starts at /, the root.',[
  ['Read the prompt','rook @ harbor : ~ $ ▏','You are rook on the computer harbor. The tilde means your home folder. Type after the dollar sign and press Enter or Run. Try pwd to print the full path.'],
  ['See the tree','/\n└─ home\n   └─ rook   ← ~\n      ├─ supplies/\n      └─ inbox/','Folders contain other folders and files. ls lists the names at your current location. The Files dock shows the same tree without changing your location.'],
+ ['Know what you can enter','ls supplies    → list its names\ncd supplies    → go inside\npwd            → /home/rook/supplies','Listing a folder lets you look inside without moving. A trailing slash in the live view marks a directory. Try pwd before and after changing folders.'],
  ['Move, then read','cd inbox  →  ~/inbox\ncat dispatch.log\ncd ..     →  ~','cd changes folders. cat prints a text file. Two dots mean the parent folder. Run cd alone to return home. Use ↑ to recall commands.']])
 add('Find the hidden note','At docks/pier-07, list hidden entries and read .radio. Enter the hidden .dispatch folder there. Use Tab to complete the morning handoff filename and read it.','ls cd cat',{
  'Visit pier-07 and list hidden entries':()=>has('pier')()&&has('hidden')(),'Read the radio settings':has('radio'),'Read the morning handoff':has('morning')},
  'cd docks/pier-07\nls --help\nls -a\ncat .radio\ncd .dispatch\nls\ncat morning-handoff.txt','The dot is part of the name. Try completing just the first few letters.','Hidden names are omitted from ordinary listings. A leading dot does not restrict access.',[
  ['Options change behavior','ls     →  map\nls -a  →  .  ..  .key  map','Read ls --help. Usage shows the command shape. Square brackets mark optional parts. -a includes dot names. A single dot means here.'],
- ['Complete a name','cat mor  +  Tab\n        ↓\ncat morning-handoff.txt','Type cat, a space and a unique prefix. Press Tab on your keyboard or touch toolbar. Several matches? Add another letter.']],()=>{
+ ['Complete a name','cat mor  +  Tab\n        ↓\ncat morning-handoff.txt','Type cat, a space and a unique prefix. Press Tab on your keyboard or touch toolbar. Several matches? Add another letter.'],
+ ['Combine short options','ls -l     details\nls -a     include hidden names\nls -la    both, just like ls -al','Try both combinations inside pier-07. Read the permissions using TUGO below. Type uses one character. User, Group and Other each use three. The total line reports allocated space in blocks.']],()=>{
  for(const n of ['morning','evening','night','noon','late'])put('docks/pier-07/.dispatch/'+n+'-handoff.txt',n==='morning'?'Look for WARN in the inbox.':'No action.')
 })
 add('Read the docs','Consult help for cd and read the grep manual. List inbox and search dispatch.log there. Show only the WARN line. Then count matching lines with grep. Both direct searches and pipes work.','help man ls cat grep',{
@@ -148,6 +168,7 @@ add('Read the docs','Consult help for cd and read the grep manual. List inbox an
  'help cd\nman grep\ncd inbox\nls\ngrep WARN dispatch.log\ngrep -c WARN dispatch.log','Search the manual for “count”. Match the label shared by warnings.','A pipe sends one program’s normal output to the next. grep counts matching lines with -c.',[
  ['Choose a reference','help cd    → shell built-in\nls --help  → quick usage\nman ls     → full reference','Bash provides built-ins such as cd. The Guide describes our simulation. Manuals include more options than this terminal models. Close a manual with Esc or ×.'],
  ['Read a manual','NAME        purpose\nSYNOPSIS    shape\nDESCRIPTION options','Open man grep. Search for --count with / or the search field. The short letter beside the long name has the same purpose. Enter advances to the next match.'],
+ ['Read a usage line','ls [OPTION] [FILE]…\nls          no options or path\nls -l       add details\nls -l inbox choose a folder','Brackets indicate an optional part. The dots mean a part can repeat. Leave both symbols out of the actual command. In a manual, uppercase words like FILE stand for values you provide.'],
  ['Follow a pipe','cat /etc/hostname\n       │ neon-harbor\n       ▼\ngrep harbor  → neon-harbor','Run cat /etc/hostname | grep harbor. The vertical bar feeds lines to grep. You can also give grep a pattern followed by a filename. Try adding -c before the pattern.']])
 add('Set up the staging area','Create staging in your home folder. Put an empty arrival.txt inside it.','mkdir touch ls',{
  'Create the directory':()=>isDir('staging'),'Create its empty file':eq('staging/arrival.txt','')},
@@ -187,6 +208,7 @@ add('Separate output and errors','Run ./check-in.sh. In one run, keep the statio
  'chmod u+x check-in.sh\n./check-in.sh 2> problems.txt | tee reception.txt','Which practice run left only the status on screen? How can you also keep a copy?','Stream 1 carries the status. Stream 2 carries the warning. The pipe forwards stream 1 by default.',[
  ['Run the gate check','chmod u+x check-in.sh\n./check-in.sh','chmod changes permissions. u means owner, + adds and x means execute. ./ tells the shell to run a file in this directory. The warning is intentional.'],
  ['Two paths, one screen','1  stdout ──► Station online\n2  stderr ──► WARNING: Parcel label missing','Programs can send normal results to standard output and warnings to standard error. Both appear together on a terminal. The script chooses the stream. The color is a visual cue.'],
+ ['Predict the destination','>    selects 1 by default\n2>   selects 2 explicitly\n|    forwards 1 to another program','Run each experiment on the next pages. Compare the green and red routes after each command. Reading a demo file with cat leaves your last gate diagram in place.'],
  ['Save normal output','./check-in.sh > status-demo.txt\n1 ──► status-demo.txt\n2 ──► screen','Only the warning stays visible. Use cat status-demo.txt to read the saved status.'],
  ['Save the warning','./check-in.sh 2> warning-demo.txt\n1 ──► screen\n2 ──► warning-demo.txt','The 2 selects stderr. Keep 2 and > together. Try this and compare both demo files.'],
  ['Split the remaining stream',R`printf 'Open\n' | tee gate.txt
@@ -240,15 +262,18 @@ add('Fetch the relay system label','Use curl to read file:///etc/os-release. Sav
  'curl file:///etc/os-release\ncurl -o relay-label.txt file:///etc/os-release','Look up the output option in the Guide.','The file scheme reads locally. This exercise never contacts a network.',[
  ['Read a URL','file:// + /etc/hostname\n      ↓\nfile:///etc/hostname','The scheme tells curl how to retrieve data. Three slashes are correct here because the absolute path starts with one.'],
  ['Change the destination','curl -o name.txt file:///etc/hostname\n              ↓\n          name.txt','Without -o the result goes to the terminal. -o takes the local output name. Only virtual file URLs work here.']])
-add('Unlock the note','Inspect delivery-note.txt. Grant just the missing owner read permission. Keep every other bit unchanged, then read the note.','stat chmod cat',{
+add('Unlock the note','Use a long listing to inspect delivery-note.txt. Select each part of the TUGO graphic. Grant just the missing owner read permission. Keep every other bit unchanged, then read the note.','ls stat chmod cat',{
  'Inspect owner, group and mode':has('stat-note'),'Repair access and read':()=>mode('delivery-note.txt')==='600'&&has('read-note')()},
- 'stat delivery-note.txt\nchmod u+r delivery-note.txt\ncat delivery-note.txt','A symbolic change can add just one permission.','Read and write are independent. Being the owner lets you change the mode.',[
- ['Read a mode','rw-  r--  ---\n u    g    o\n 6    4    0','u is the owner, g the group and o everyone else. Within each group read is 4, write 2 and execute 1. Add them to get a digit. stat shows all three.'],
+ 'ls -l delivery-note.txt\nstat delivery-note.txt\nchmod u+r delivery-note.txt\ncat delivery-note.txt','A symbolic change can add just one permission.','Read and write are independent. Being the owner lets you change the mode.',[
+ ['Read a mode with TUGO','-   rw-  r--  ---\nT    U    G    O\n     6    4    0','Type takes one character. User, Group and Other each get three. Read (r) is 4, write (w) is 2 and execute (x) is 1. A dash inside a triplet means that permission is off. Add the values in each triplet to get its digit.'],
+ ['Read a long listing','ls -l delivery-note.txt\n\n-rw-r-----  1  rook  harbor  32  Dec 19 08:00  example','Read left to right. The first field is TUGO. Then come the hard link count, owner, group, size in bytes, modification time and name. The example above is a different file. Look for the actual owner and group of your note.'],
+ ['Choose the applicable triplet','-rw-r-----  rook  harbor\n User       rw-   owner rook\n Group      r--   other members of harbor\n Other      ---   everyone else','For ordinary file mode checks, read the user triplet first if you own the file. Otherwise check group membership, then Other. The three triplets are separate choices.'],
  ['Change one bit','chmod g+r example\n600 → 640','Choose who, add or remove, then the permission. Numeric chmod 640 example sets all three digits together.']],()=>{put('delivery-note.txt','East lock cleared');state.modes[abs('delivery-note.txt')]='200'})
 add('Two ways to link','Create shortcut as a symbolic link to source.txt and mirror as a hard link. Inspect the stored path and compare inode numbers.','ln ls readlink cat',{
  'Build both links':()=>state.links[abs('shortcut')]==='source.txt'&&inode('source.txt')===inode('mirror')&&!missing('mirror'),'Inspect both kinds':()=>has('readlink')()&&has('inodes')()},
  'ln -s source.txt shortcut\nln source.txt mirror\nreadlink shortcut\nls -i source.txt mirror','Which link stores a path? Which shares an identity?','Deleting one hard link leaves the other name usable. A symbolic link needs its target path.',[
  ['Two names, one inode','ln plan copy\nplan ──┐\n       ├─ inode 42 → data\ncopy ──┘','An inode identifies a file on a filesystem. ls -i plan copy shows the same number. A hard link shares changes.'],
+ ['Compare the listing','ls -li source.txt mirror\n42  -rw-r--r--  2  …  mirror\n42  -rw-r--r--  2  …  source.txt','After creating mirror, look for two matching inode numbers on the left. The 2 after TUGO counts names pointing at one file. A copy made with cp would get a different inode. Your numbers will vary.'],
  ['A pointer to a name','ln -s plan jump\njump → "plan" → inode 42','A symbolic link has its own inode. readlink jump prints the path inside.']],()=>put('source.txt','West route'))
 const bays=ready=>rows(80,i=>'BAY-'+pad(i)+'\nstatus='+(ready&&i===7?'ready':'waiting'))
 add('Edit the shift notes','Open shift-notes.txt in the practice editor. Change only the status below BAY-07 from waiting to ready and save.','nano vim cat',{
@@ -385,6 +410,7 @@ fi`,'Use both comparisons inside [[ ]]. Redirecting after done opens the file ju
 scriptLesson(4,'Remember the last status','In awk retain the latest status for each ID. After all input, print ID|status only for final HOLD or WAIT states, in any order.',"awk -F '|' -f states.awk updates.txt",'Wait for the last row before checking the saved values.',[
  ['Fields become values','A|HOLD  → $1=A  $2=HOLD\nB|WAIT  → $1=B  $2=WAIT\nA|CLEAR → $1=A  $2=CLEAR','awk processes one record at a time. -F selects the field separator and -f loads a program file. Here $1 means the first field of the current row.'],
  ['Update a table','{ last[$1] = $2 }\nA → HOLD → CLEAR\nB → WAIT','last is a name you choose for an array. Square brackets select the cell by ID. Assignment replaces its old value.'],
+ ['Watch a value change','A|HOLD  → last["A"] = "HOLD"\nA|CLEAR → last["A"] = "CLEAR"','Step through the records in the replay. When A appears again its earlier value is replaced. If you printed the first HOLD immediately, your report would include an ID that later cleared.'],
  ['Take one final pass','END {\n  for (id in last)\n    if (last[id] == "OPEN" || last[id] == "NEW")\n      print id "|" last[id]\n}','END runs once after all rows. for visits each saved key. || accepts either comparison. print joins adjacent expressions here. Array order is unspecified.']])
 function puzzle(title,brief,tools,goal,answer,hint,review,setup){
  add(title,brief,tools,goal,answer,hint,review,[],setup)
@@ -449,9 +475,28 @@ puzzle('The shipment that will not import','Inspect example.txt and rejected.txt
  R`cat -A rejected.txt | head -n 3
 sed -e 's/\r$//' -e 's/\t|/|/' rejected.txt > repaired.txt`,'^I represents a tab and ^M a carriage return. Use the sed Guide for both patterns.','Replacing all whitespace would also change valid destination names.',()=>{put('example.txt',repaired.split('\n')[0]);put('rejected.txt',rejected)})
 
+// Save IDs follow creation order. Navigation and display use the teaching order.
+const pathLesson=missions.length
+add('Where does this path start?','From home, enter supplies. Move from supplies to inbox using a relative path. Read dispatch.log there, then return home with the absolute path /etc/../home/rook. Verify your location with pwd.','pwd cd ls cat',{
+ 'Move from supplies to inbox using a relative path':has('relative-crossing'),
+ 'Read dispatch.log in inbox':has('path-log'),
+ 'From inbox, follow /etc/../home/rook':has('absolute-return'),
+ 'Verify the return with pwd':has('verified-return')},
+ 'cd supplies\ncd ../inbox\ncat dispatch.log\ncd /etc/../home/rook\npwd',
+ 'The two folders have the same parent. Think about where the first step of each journey begins.',
+ 'A leading slash starts at the filesystem root. A relative path starts in your current directory. Two dots move to the parent in either kind of path.',[
+ ['Pick a starting point','/home/rook/docks   starts at /\ndocks              starts here','A path tells Linux how to reach a file or directory. An absolute path starts with /. A relative path does not. Only the first slash decides where the walk begins. Try pwd to locate yourself.'],
+ ['Visit a sibling','rook/\n├─ docks/    ← start\n├─ supplies/\n└─ inbox/\n\nFrom docks, ../supplies reaches supplies.','A single dot means the current directory. Two dots mean its parent. From docks, .. takes you up to rook, then supplies takes you down. Use cd alone to get home if you get lost.'],
+ ['Spot the trick','/etc/../home/rook\n/ → etc → .. (back to /) → home → rook','The first character is /. This is absolute even though it contains .., and it reaches /home/rook from any starting directory. An internal slash, as in ../inbox, separates names.'],
+ ['Check your destination','pwd\n/home/rook','The prompt shortens your home folder to ~. pwd prints the full path. The shell expands ~ to your home before walking a path.']])
+const courseOrder=[0,pathLesson,...missions.map((_,i)=>i).slice(1,-1)]
+const missionNumber=i=>i===pathLesson?'01B':pad(i+1)
+const isPuzzle=i=>i!==pathLesson&&i>=33
+
 let state={level:0,done:[],seen:[],cwd:home,free:[]}
-function path(s){
- let a=s.startsWith('/')?[]:state.cwd.split('/').filter(Boolean)
+function path(s){return walk(s,state.cwd)}
+function walk(s,from){
+ let a=s.startsWith('/')?[]:from.split('/').filter(Boolean)
  if(s==='~'||s.startsWith('~/')){a=home.split('/').slice(1);s=s.slice(1)}
  for(const part of s.split('/'))if(part==='..')a.pop();else if(part&&part!=='.')a.push(part)
  return '/'+a.join('/')
@@ -459,7 +504,7 @@ function path(s){
 let files={},warning='',trace=[]
 const fingerprint='SHA256:HarborPractice42'
 const abs=n=>home+'/'+n,base=p=>p.split('/').pop(),parentDir=p=>p.slice(0,p.lastIndexOf('/'))||'/'
-const resolve=p=>state.links[p]?path(parentDir(p)+'/'+state.links[p]):p
+const resolve=p=>state.links[p]?path(state.links[p].startsWith('/')?state.links[p]:parentDir(p)+'/'+state.links[p]):p
 const text=n=>files[resolve(abs(n))]
 const missing=n=>files[abs(n)]===undefined
 const isDir=n=>Array.isArray(files[abs(n)])
@@ -470,10 +515,13 @@ function record(k){if(!state.events.includes(k))state.events.push(k)}
 function progress(){state.seen=[];checks[state.level].forEach((test,i)=>{if(test())state.seen.push(i)})}
 function reset(l){
  files=JSON.parse(JSON.stringify(initial))
- Object.assign(state,{level:l,cwd:home,seen:[],events:[],modes:{},links:{},ids:{},counter:200,child:false,pid:0,until:0,password:false,step:0,files})
+ Object.assign(state,{level:l,cwd:home,seen:[],events:[],modes:{},links:{},ids:{},counter:200,child:false,pid:0,until:0,gateRoutes:null,password:false,step:0,files})
  warning='';trace=[]
  files['/etc'].push('os-release');files['/etc/os-release']='NAME="Neon Harbor"\nVERSION_ID=1'
- fixtures[l]();progress()
+ fixtures[l]();ensureIds();progress()
+}
+function ensureIds(){
+ for(const p of Object.keys(files))if(!state.ids[p])state.ids[p]=++state.counter
 }
 function writable(p){
  if(!p.startsWith(home+'/')||p.length>350||/[\x00-\x1f]/.test(p))error('Write inside your virtual home folder.')
@@ -581,6 +629,15 @@ function run(line){
    trace.push([c,out?base(out):'screen',err?base(err):'screen',c==='tee'?args.join(', '):''])
    if(out){write(out,value,append);value=''}
  }
+ if(trace[0]?.[0]==='./check-in.sh'){
+   const [gate,...rest]=trace
+   const normal=gate[1]!=='screen'?[gate[1]]:rest.map(t=>t[0])
+   if(gate[1]==='screen'){
+     const copies=rest.filter(t=>t[0]==='tee'&&t[3]).map(t=>t[3])
+     normal.push([trace.at(-1)[1],...copies].join(' + '))
+   }
+   state.gateRoutes={normal,error:gate[2]}
+ }
  if(stream.filtered&&stream.file===abs('inbox/dispatch.log')&&value.includes('WARN')&&!value.includes('\n'))record('warning')
  }catch(e){state.events=previous;progress();throw e}
  progress();return value
@@ -612,33 +669,23 @@ function execute(c,a,input,stream,piped){
  }
  if(c==='man'){if(first==='1'||first==='8')a.shift();if(a[0]==='gunzip')a[0]='gzip';if(a.length>1)error('Usage: man [1] [command]');manuals(a[0]);return ''}
  if(c==='clear')return ''
- if(c==='pwd'){record('pwd');return state.cwd}
+ if(c==='pwd'){if(state.cwd===home&&has('absolute-return')())record('verified-return');record('pwd');return state.cwd}
  if(c==='cd'){
  const dir=first?p(first):home
  if(!Array.isArray(files[dir]))error('No such directory: '+dir)
+ if(state.level===pathLesson){
+   if(state.cwd===abs('supplies')&&dir===abs('inbox')&&first&&!first.startsWith('/')&&!first.startsWith('~'))record('relative-crossing')
+   if(state.cwd===abs('inbox')&&first==='/etc/../home/rook')record('absolute-return')
+ }
  state.cwd=dir
  if(dir===abs('supplies'))record('supplies')
  if(dir===abs('docks/pier-07'))record('pier')
  return ''
  }
- if(c==='ls'){
- const flags=a.filter(x=>x.startsWith('-')).join(''),names=a.filter(x=>!x.startsWith('-'))
- const result=[]
- for(const n of names.length?names:['.']){
- const d=p(n),list=files[d]
- if(list===undefined)error('No such file or directory: '+n)
- if(d===home)record('home')
- if(d===abs('inbox'))record('inbox')
- if(d===abs('docks/pier-07')&&flags.includes('a'))record('hidden')
- const items=Array.isArray(list)?(flags.includes('a')?['.','..',...list]:list.filter(x=>!x.startsWith('.'))).sort():[n]
- const paths=items.map(x=>Array.isArray(list)?path(d+'/'+x):d)
- if(flags.includes('i')&&(Array.isArray(list)?paths:names.map(p)).includes(abs('source.txt'))&&(Array.isArray(list)?paths:names.map(p)).includes(abs('mirror')))record('inodes')
- result.push(...items.map((x,i)=>(flags.includes('i')?(state.ids[paths[i]]||Object.keys(files).indexOf(paths[i]))+' ':'')+x))
- }
- return result.join(piped?'\n':'   ')
- }
+ if(c==='ls')return listFiles(a,piped)
  if(c==='cat'){
  const names=a.filter(x=>x!=='-A'),v=source(names)
+ if(state.level===pathLesson&&state.cwd===abs('inbox')&&names.some(n=>p(n)===abs('inbox/dispatch.log')))record('path-log')
  if(names.length){stream.file=p(names[0]);stream.filtered=false}
  for(const n of names){
  const event={'supplies/handoff.txt':'handoff','docks/pier-07/.radio':'radio','docks/pier-07/.dispatch/morning-handoff.txt':'morning','delivery-note.txt':'read-note','receipt.txt':'unsealed','sockets.txt':'sockets'}[p(n).slice(home.length+1)]
@@ -734,7 +781,7 @@ function execute(c,a,input,stream,piped){
  }
  if(c==='chmod'){
  for(const n of a.slice(1).filter(n=>n!=='--')){
- const key=p(n),old=state.modes[key]||'644'
+ const key=resolve(p(n)),old=permissions(key).digits
  if(files[key]===undefined)error('No such file')
  if(/^[0-7]{3}$/.test(first))state.modes[key]=first
  else{
@@ -742,19 +789,21 @@ function execute(c,a,input,stream,piped){
  const i='ugo'.indexOf(m[1]),bits=[...m[3]].reduce((b,x)=>b|({r:4,w:2,x:1}[x]),0)
  state.modes[key]=old.slice(0,i)+(m[2]==='+'?old[i]|bits:old[i]&~bits)+old.slice(i+1)
  }
+ for(const other of Object.keys(files))if(state.ids[other]===state.ids[key])state.modes[other]=state.modes[key]
  }return ''
  }
  if(c==='stat')return a.slice(first==='-c'?2:0).filter(n=>n!=='--').map(n=>{
  const k=p(n);if(files[k]===undefined)error('Missing file')
  if(k===abs('delivery-note.txt'))record('stat-note')
- return first==='-c'?(a[1].replace('%a',state.modes[k]||'644').replace('%n',n)):'File: '+n+'  Mode: '+(state.modes[k]||'644')+'  Owner: rook  Group: harbor'
+ const {digits,field,owner}=fileInfo(k)
+ return first==='-c'?(a[1].replace('%a',digits).replace('%A',field).replace('%n',n)):'File: '+n+'  Mode: '+digits+' ('+field+')  Owner: '+owner[0]+'  Group: '+owner[1]
  }).join('\n')
  if(c==='ln'){
  const original=a.at(-2),k=p(original)
  if(files[end]!==undefined)error('Name exists')
  insert(end,read(k))
  if(opt('-s'))state.links[end]=original
- else state.ids[end]=state.ids[k]
+ else{state.ids[end]=state.ids[k];state.modes[end]=permissions(k).digits}
  return ''
  }
  if(c==='readlink'){if(end===abs('shortcut')&&state.links[end])record('readlink');return state.links[end]||''}
@@ -820,6 +869,76 @@ function execute(c,a,input,stream,piped){
  error(c+' is unavailable in this simulator. Try help.')
 }
 function desc(dir){return Object.keys(files).filter(k=>k.startsWith(dir+'/')&&typeof files[k]==='string').sort()}
+
+// Shared by ls, stat and the TUGO inspector. The virtual volume uses 4 KiB blocks.
+function permissions(p){
+ const kind=state.links[p]?'l':Array.isArray(files[p])?'d':'-'
+ const digits=kind==='l'?'777':state.modes[p]||(kind==='d'?'755':'644')
+ const triplets=[...digits].map(v=>['r','w','x'].map((letter,j)=>v&(4>>j)?letter:'-').join(''))
+ return {kind,digits,triplets,field:kind+triplets.join('')}
+}
+function fileInfo(p){
+ const meta=permissions(p),dir=meta.kind==='d',link=meta.kind==='l'
+ const owner=p===home||p.startsWith(home+'/')?['rook','harbor']:['root','root']
+ const content=link?state.links[p]:files[p]
+ const size=dir?4096:new TextEncoder().encode(content).length
+ const links=dir?2+content.filter(n=>Array.isArray(files[path(p+'/'+n)])).length:
+   Object.values(state.ids).filter(id=>id===state.ids[p]).length
+ return {...meta,owner,size,links,blocks:link?0:4*Math.ceil(size/4096)}
+}
+function listFiles(args,piped){
+ const names=[],opts=new Set()
+ let ended=false
+ for(const arg of args){
+   if(!ended&&arg==='--'){ended=true;continue}
+   if(!ended&&arg==='--all'){opts.add('a');continue}
+   if(!ended&&arg.startsWith('-')&&arg!=='-'){
+     for(const flag of arg.slice(1)){
+       if(!'laid'.includes(flag))error('ls: unsupported option '+flag+'. Try ls --help.')
+       opts.add(flag)
+     }
+   }else names.push(arg)
+ }
+ const long=opts.has('l'),all=opts.has('a'),filesOnly=[],directories=[],seen=new Set()
+ for(const name of names.length?names:['.']){
+   const p=path(name)
+   if(files[p]===undefined)error('No such file or directory: '+name)
+   const entry={name,p}
+   if(Array.isArray(files[p])&&!opts.has('d'))directories.push(entry)
+   else filesOnly.push(entry)
+ }
+ const output=[]
+ function show(entries,dir){
+   const rows=entries.map(({name,p})=>{
+     seen.add(p)
+     const id=opts.has('i')?String(state.ids[p])+' ':''
+     if(!long)return {name,id}
+     return {name,id,...fileInfo(p),target:state.links[p]}
+   })
+   if(dir&&long)output.push('total '+rows.reduce((sum,r)=>sum+r.blocks,0))
+   if(!rows.length)return
+   if(!long){output.push(rows.map(r=>r.id+r.name).join(piped?'\n':'   '));return}
+   const width=key=>Math.max(...rows.map(r=>String(r[key]).length))
+   const sizeWidth=width('size'),linkWidth=width('links')
+   for(const r of rows){
+     const label=r.name+(r.target?' -> '+r.target:'')
+     output.push([r.id+r.field,String(r.links).padStart(linkWidth),...r.owner,String(r.size).padStart(sizeWidth),'Dec 19 08:00',label].join(' '))
+   }
+ }
+ show(filesOnly,false)
+ for(const {name,p} of directories){
+   if(p===home)record('home')
+   if(p===abs('inbox'))record('inbox')
+   if(p===abs('docks/pier-07')&&all)record('hidden')
+   if(names.length>1){if(output.length)output.push('');output.push(name+':')}
+   const entries=files[p].filter(n=>all||!n.startsWith('.')).sort()
+   if(all)entries.unshift('.','..')
+   show(entries.map(n=>({name:n,p:path(p+'/'+n)})),true)
+ }
+ if(opts.has('i')&&seen.has(abs('source.txt'))&&seen.has(abs('mirror')))record('inodes')
+ if(long&&seen.has(abs('delivery-note.txt')))record('stat-note')
+ return output.join('\n')
+}
 
 // Bounded interpreters for the forms taught in this course. No eval or host processes.
 const initialGate=R`#!/bin/bash
@@ -953,7 +1072,7 @@ Object.assign(guide,{
  awk:"awk -F '|' -f program.awk file reads delimited rows. Inline actions support field tests, print and the lesson’s last-status loop.",comm:'comm -23 a b keeps only lines unique to a. -13 keeps only those unique to b. Sort both lists first.',
  sed:R`sed -e 's/\r$//' -e 's/\t|/|/' file removes a trailing carriage return and a tab before a bar. These are the two simulated substitutions.`
 })
-guide.ls+=' Use -i for inode numbers.'
+guide.ls+=' Use -l for a long listing, -i for inodes and -d for a directory itself. Combine options with ls -la or ls -al. Read the first ten characters as TUGO (Type, User, Group, Other).'
 guide.cat+=' Use -A to reveal tabs (^I), carriage returns (^M) and line endings ($).'
 guide.grep+=' Use -F for literal text, -r to descend into folders, -c for counts or ^ for a line prefix.'
 
@@ -967,7 +1086,7 @@ function restore(i){
  try{
  const saved=JSON.parse(localStorage.getItem(savedKey(i)))
  if(saved?.level===i&&Array.isArray(saved.files?.[saved.cwd])){
- Object.assign(state,saved,{done,free});files=state.files;trace=[];warning='';progress();return
+ Object.assign(state,saved,{done,free});files=state.files;ensureIds();trace=[];warning='';progress();return
  }
  }catch{}
  reset(i)
@@ -1113,6 +1232,7 @@ function prediction(l){
  })
  }
 }
+predictions[pathLesson]=['/etc/../home/rook','You are inside /home/rook/inbox. Is this path relative or absolute?','Absolute','Relative','It begins with /. The .. takes you from /etc back to / before you descend into home and rook. The current directory cannot change this destination.']
 
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 function editor(file){
@@ -1137,6 +1257,104 @@ function editor(file){
  }
  area.focus()
 }
+// Use the same metadata as ls so chmod changes the lesson in place.
+function tugo(view,paths){
+ const available=paths.filter(p=>files[p]!==undefined)
+ if(!available.length)return
+ const fields=['Type','User','Group','Other']
+ view.innerHTML='<div class="inspector"><div class="label">TUGO · Read the first 10 characters</div><div id="examples" class="chips"></div><div id="rawMode"></div><div class="tugo" id="cells"></div><p id="meaning" aria-live="polite"></p></div>'
+ let index=0
+ function draw(p){
+ const {field,kind,digits,triplets,owner}=fileInfo(p)
+ const descriptions=[
+   ({'-':'A dash in position 1 means a regular file.','d':'d marks a directory. Its x permission lets you traverse it.','l':'l marks a symbolic link. The target controls access to its contents.'})[kind],
+   'User means the file owner, '+owner[0]+'.',
+   'Group covers members of '+owner[1]+' who are not the owner.',
+   'Other covers everyone outside the first two classes.'
+ ]
+ $('#rawMode').textContent=field+'   '+owner.join('  ')+'   '+base(p)
+ const cells=$('#cells');cells.replaceChildren()
+ const buttons=[]
+ function select(i){
+   index=i
+   buttons.forEach((b,k)=>b.className=k===i?'picked':'')
+   const value=triplets[i-1]
+   const rights=value?[...value].map((ch,k)=>ch==='-'?null:(kind==='d'?['list','write','traverse']:['read','write','execute'])[k]).filter(Boolean):[]
+   $('#meaning').textContent=descriptions[i]+(i?' '+value+' = '+(rights.join(' + ')||'no permissions')+' ('+digits[i-1]+').':' Tap U, G or O to decode the next three groups.')
+ }
+ for(const [i,name] of fields.entries()){
+   const b=button(cells,'',()=>select(i))
+   b.innerHTML='<strong>'+name[0]+'</strong><span>'+name+'</span><b>'+(i?triplets[i-1]:kind)+'</b>'
+   buttons.push(b)
+ }
+ select(index)
+ }
+ for(const p of available)button($('#examples'),base(p),()=>draw(p))
+ draw(available[0])
+}
+
+function comparePaths(view,ribbon){
+ view.innerHTML='<div class="inspector"><div class="label">Try a different starting point</div><div class="chips" id="starts"></div><div id="routes"></div><small>Preview only. Your terminal stays in '+esc(state.cwd)+'.</small></div>'
+ function preview(from){
+   const source='/etc/../home/rook'
+   $('#routes').innerHTML='<small>Absolute · '+source+'</small>'+ribbon(['/','/etc','/','/home',walk(source,from)])+
+     '<small>Relative · ..</small>'+ribbon([from,walk('..',from)])
+ }
+ for(const from of [home,abs('inbox'),'/etc'])button($('#starts'),from,()=>preview(from))
+ preview(state.cwd)
+}
+
+function liveTree(view,ribbon){
+ const cwd=state.cwd
+ view.innerHTML='<small>Live location · pwd</small>'+ribbon(['/',...cwd.split('/').filter(Boolean)])+
+ '<div class="chips" id="children"></div><small id="preview">Select a name to preview what cd or cat would do.</small>'
+ for(const item of files[cwd].filter(n=>!n.startsWith('.')).sort()){
+   const dir=Array.isArray(files[path(item)])
+   button($('#children'),item+(dir?'/':''),()=>{
+     $('#preview').textContent=dir?'Directory · cd '+item+' would move you to '+path(item):'File · cat '+item+' would display its contents here. Your location would stay the same.'
+   })
+ }
+}
+
+function gateDiagram(view,ribbon){
+ const routes=state.gateRoutes
+ view.innerHTML='<small>'+(routes?'Latest gate run · follow each message':'Before redirection · both messages reach the screen')+'</small>'+
+   ribbon(['1 · stdout','Station online',...(routes?.normal||['screen'])])+
+   '<div class="errors">'+ribbon(['2 · stderr','WARNING: Parcel label missing',routes?.error||'screen'])+'</div>'
+}
+function linkDiagram(view,ribbon){
+ const regular=['source.txt','mirror'].filter(n=>!missing(n))
+ const route=regular.length?ribbon([regular.join(' + '),'inode '+inode(regular[0]),fileInfo(abs(regular[0])).links+' hard link(s)']):''
+ const link=state.links[abs('shortcut')]
+ view.innerHTML='<small>Live file identities · compare ls -li</small>'+
+ (regular.length===2&&inode(regular[0])!==inode(regular[1])?
+ regular.map(n=>ribbon([n,'inode '+inode(n),'separate file'])).join(''):route)+
+ (link?ribbon(['shortcut','inode '+inode('shortcut'),'path '+link,files[resolve(abs('shortcut'))]===undefined?'missing target':'target exists']):'')
+}
+function awkTrace(view,ribbon){
+ view.innerHTML='<small>Replay updates.txt · latest value per ID</small><div id="memory" aria-live="polite"></div><div class="row tools"><button id="rowBack">← Back</button><button id="rowStep"></button></div>'
+ const data=text('updates.txt')
+ if(typeof data!=='string'){view.textContent='Restore updates.txt to trace this example.';return}
+ const rows=data.split('\n')
+ let at=0
+ function tick(){
+ const map=new Map(),end=at>rows.length
+ let previous,current
+ for(const r of rows.slice(0,at)){
+ const [id,status]=r.split('|')
+ previous=map.get(id);current=id;map.set(id,status)
+ }
+ const message=end?'END · keep HOLD or WAIT':at?'Row '+at+' of '+rows.length+' · '+rows[at-1]+(previous?' replaces '+previous:' adds '+current):'Before row 1 · the array is empty'
+ const result=[...map].filter(([,v])=>v==='HOLD'||v==='WAIT').map(row=>row.join('|')).join('\n')
+ $('#memory').innerHTML='<p>'+esc(message)+'</p>'+[...map].map(([id,status])=>'<div class="'+(!end&&id===current?'changed':'')+'">'+ribbon([id+' = '+status,...(end?[['HOLD','WAIT'].includes(status)?'print':'skip']:[])])+'</div>').join('')+(end?'<pre>'+esc(result)+'</pre>':'')
+ $('#rowBack').disabled=!at
+ $('#rowStep').textContent=end?'Replay ↺':at===rows.length?'Run END →':'Read next row →'
+ }
+ $('#rowStep').onclick=()=>{at=(at+1)%(rows.length+2);tick()}
+ $('#rowBack').onclick=()=>{at=Math.max(0,at-1);tick()}
+ tick()
+}
+
 function lesson(){
  const l=state.level,frames=lessons[l],step=state.step,box=$('#lesson')
  box.hidden=!frames.length
@@ -1150,58 +1368,58 @@ function lesson(){
  prediction(l)
  const view=$('#labview')
  const ribbon=(items)=>'<div class="flow">'+items.map(x=>'<span>'+esc(x)+'</span>').join('<b>→</b>')+'</div>'
- if([0,1,3,4,5,6].includes(l)){
+ if(l===pathLesson){
+ comparePaths(view,ribbon)
+ }else if(l===1&&step===2){
+ tugo(view,[abs('docks/pier-07/.radio'),abs('docks/pier-07/.dispatch')])
+ }else if(l===0){
+ liveTree(view,ribbon)
+ }else if([1,3,4,5,6].includes(l)){
  const parts=state.cwd.split('/').filter(Boolean)
  view.innerHTML='<small>Current directory · live</small>'+ribbon(['/',...parts])+'<div class="tree">'+files[state.cwd].filter(n=>!n.startsWith('.')||state.events.includes('hidden')).slice(0,10).map(n=>'<code>'+esc(n)+(Array.isArray(files[path(n)])?'/':'')+'</code>').join('')+'</div>'
  }else if(l===2){
- view.innerHTML='<small>Compare references without leaving this lesson</small><div id="refs" class="chips"></div>'
- for(const k of ['cd','grep'])button($('#refs'),k==='cd'?'Quick help · cd':'Manual · grep',()=>k==='cd'?(record('help-cd'),progress(),render(),showGuide(k)):manuals(k))
+ view.innerHTML='<small>Compare the three references</small><div id="refs" class="chips"></div>'
+ for(const sample of ['help cd','ls --help','man grep']){
+   button($('#refs'),sample,()=>{cmd.value=sample;cmd.focus();$('#screen').scrollTop=$('#screen').scrollHeight})
+ }
+ const tip=document.createElement('small')
+ tip.textContent='Pick a command to fill the prompt. Press Enter or Run to try it.'
+ view.append(tip)
  }else if(l===8){
- const gate=trace.find(t=>t[0]==='./check-in.sh')
- const tee=trace.find(t=>t[0]==='tee')
- view.innerHTML='<small>'+(gate?'Your last gate run':'Default destinations')+'</small>'+ribbon(['1 · stdout',...(tee&&gate?['tee','screen + '+tee[3]]:[gate?.[1]||'screen'])])+'<div class="errors">'+ribbon(['2 · stderr',gate?.[2]||'screen'])+'</div>'
+ gateDiagram(view,ribbon)
  }else if(l===7||l===9){
  const names=l===7?['shift-report.txt']:['labels.txt','boxes.txt']
  view.innerHTML='<small>Live file preview</small>'+names.map(n=>ribbon([n,text(n)??'Not written yet'])).join('')
  }else if(l===17){
- view.innerHTML='<small>Link inspector</small>'+['source.txt','mirror','shortcut'].filter(n=>!missing(n)).map(n=>ribbon([n,'inode '+inode(n),state.links[abs(n)]?'path → '+state.links[abs(n)]:'data'])).join('')
+ linkDiagram(view,ribbon)
  }else if(l===19||l===20){
  view.innerHTML='<small>Process tree</small>'+ribbon(['bash · 301',...(state.child?['sh · 302']:[]),...(state.until>Date.now()?['sleep · '+state.pid]:[])])
  }else if(l===27||l===31){
  const example=l===27?'08|WEST|HOLD|Q1':'WEST|HOLD|Q1'
  view.innerHTML='<small>Fields in a practice record</small>'+ribbon(example.split('|').map((x,i)=>(l===27?'$'+(i+1):['dock','status','id'][i])+' = '+x))
  }else if(l===16){
- const digits=mode('delivery-note.txt')
- view.innerHTML='<small>Live permissions</small>'+ribbon([...digits].map((v,i)=>['owner','group','others'][i]+' '+v+' '+['r','w','x'].map((ch,j)=>v&(4>>j)?ch:'-').join('')))
+ tugo(view,[abs('delivery-note.txt'),abs('supplies'),abs('supplies/handoff.txt')])
  }else if(l===32){
- view.innerHTML='<small>Step through updates.txt</small><div id="memory"></div><button id="rowStep">Read next row →</button>'
- let at=0
- function tick(){
- const map=new Map(),rows=updates.split('\n')
- for(const r of rows.slice(0,at)){const [id,status]=r.split('|');map.set(id,status)}
- $('#memory').innerHTML=ribbon([at?rows[at-1]:'Start',...[...map].map(([k,v])=>k+' = '+v)])
- $('#rowStep').textContent=at===rows.length?'Replay ↺':'Read next row →'
- }
- $('#rowStep').onclick=()=>{at=(at+1)%5;tick()};tick()
+ awkTrace(view,ribbon)
  }else if(trace.length){
  view.innerHTML='<small>Last command</small>'+ribbon([...trace.map(t=>t[0]),trace.at(-1)[1]])
  }
 }
 function missionsPanel(){
  openPanel('Mission map','<p>Jump to a lesson or puzzle. Each mission has its own saved workspace. Restart resets this mission’s files and checklist, keeping XP and solution history.</p><div id="groups"></div>')
- button($('#groups'),'Restart '+pad(state.level+1),()=>{
+ button($('#groups'),'Restart '+missionNumber(state.level),()=>{
  openPanel('Reset this workspace?','<p>Discard this mission’s edits and restore its practice data?</p>')
  button($('#content'),'Reset files',()=>{reset(state.level);start(state.level)})
  })
  for(const [i,[first,label]] of sections.entries()){
  const box=document.createElement('details')
- box.open=state.level+1>=first&&state.level+1<(sections[i+1]?.[0]||42)
+ const group=courseOrder.filter(l=>l===pathLesson?i===0:l+1>=first&&l+1<(sections[i+1]?.[0]||missions.length))
+ box.open=group.includes(state.level)
  const title=document.createElement('summary')
- title.textContent=pad(first)+' – '+pad((sections[i+1]?.[0]||42)-1)+'   '+label
+ title.textContent=pad(first)+' – '+missionNumber(group.at(-1))+'   '+label
  box.append(title)
- for(let n=first;n<(sections[i+1]?.[0]||42);n++){
- const l=n-1
- button(box,pad(n)+'  '+missions[l][0]+(state.done.includes(l)?' ✓':''),()=>start(l))
+ for(const l of group){
+ button(box,missionNumber(l)+'  '+missions[l][0]+(state.done.includes(l)?' ✓':''),()=>start(l))
  }
  $('#groups').append(box)
  }
@@ -1219,7 +1437,7 @@ function render(){
  const l=state.level,m=missions[l]
  try{localStorage.setItem(key,JSON.stringify({level:l,done:state.done,free:state.free}));localStorage.setItem(savedKey(l),JSON.stringify(state))}catch{persistent=false}
  $('#score').textContent=100*state.done.filter(x=>!state.free.includes(x)).length+' XP'
- $('#num').textContent=(l>=33?'PUZZLE ':'MISSION ')+pad(l+1)+' / '+missions.length
+ $('#num').textContent=(isPuzzle(l)?'PUZZLE ':'MISSION ')+missionNumber(l)+' · '+(courseOrder.indexOf(l)+1)+' of '+missions.length
  $('#reward').textContent=state.done.includes(l)?'✓ Completed':state.free.includes(l)?'Practice':'+100 XP'
  $('#title').textContent=m[0];$('#brief').textContent=m[1]
  $('#goals').innerHTML=m[2].map((g,i)=>'<div class="goal">'+(state.seen.includes(i)?'<em>☑</em>':'<span class="muted">☐</span>')+g+'</div>').join('')
@@ -1264,7 +1482,7 @@ $('#submit').onclick=()=>{
  const earned=state.done.includes(l)||state.free.includes(l)?0:100
  if(!state.done.includes(l))state.done.push(l)
  render();openPanel('Mission complete','<em>+'+earned+' XP · '+state.done.length+' of '+missions.length+' missions complete</em><p>'+m[6]+'</p>')
- const next=lines(missions.length,i=>(l+i)%missions.length).find(i=>!state.done.includes(i))
+ const next=lines(missions.length,i=>courseOrder[(courseOrder.indexOf(l)+i)%missions.length]).find(i=>!state.done.includes(i))
  button($('#content'),next===undefined?'Review missions':'Next mission →',()=>next===undefined?missionsPanel():start(next)).className='primary'
 }
 $('form').onsubmit=e=>{
