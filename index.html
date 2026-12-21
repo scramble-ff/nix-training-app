@@ -1,39 +1,39 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-theme="classic"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Beginnix • Neon Harbor OS</title>
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20fill%3D%22%235ef5d3%22%20d%3D%22M5%201h6v2h2v5h1v2h1v3h-3v2H4v-2H1v-3h1V8h1V3h2z%22%2F%3E%3Cpath%20fill%3D%22%23101630%22%20d%3D%22M5%203h6v2h1v7H4V5h1z%22%2F%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M5%205h2v2H5zm4%200h2v2H9zm-3%204h4v1h1v3H5v-3h1z%22%2F%3E%3Cpath%20fill%3D%22%23ffc576%22%20d%3D%22M7%207h2v1H7zm-4%207h4v2H3zm6%200h4v2H9z%22%2F%3E%3C%2Fsvg%3E">
 <style>
-*{box-sizing:border-box}body{margin:0;color:#eef1ff;background:#101329;font:15px/1.55 system-ui,sans-serif;--mint:#64f5cf;--dim:#abb3d0;--mono:ui-monospace,"DejaVu Sans Mono",monospace}
+*{box-sizing:border-box}body{margin:0;color:var(--text,#eef1ff);background:var(--desk,#101329);font:15px/1.55 system-ui,sans-serif;--mint:var(--signal,#64f5cf);--dim:var(--sub,#abb3d0);--mono:ui-monospace,"DejaVu Sans Mono",monospace}
 canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}
-header,nav,.bar,.row,footer,button,.line{display:flex;align-items:center;gap:12px}header{height:48px;background:#090d20ed;padding:0 2.4%;border-bottom:1px solid #ffffff21;font:13px var(--mono)}
+header,nav,.bar,.row,footer,button,.line{display:flex;align-items:center;gap:12px}header{height:48px;background:var(--panel,#090d20ed);padding:0 2.4%;border-bottom:1px solid #ffffff21;font:13px var(--mono)}
 header strong{letter-spacing:2px}header span{color:var(--dim)}.push{margin-left:auto}em{font-style:normal;color:var(--mint)}svg{width:19px;height:19px;flex:none}
 main{width:min(94%,1210px);margin:clamp(50px,17vh,210px) auto 36px;display:grid;grid-template-columns:1.68fr 1fr;gap:20px;align-items:start}
-section,dialog,nav{background:#11162bf7;border:1px solid #495172;border-radius:14px;box-shadow:0 15px 42px #03061770;overflow:hidden}
-section{min-width:0}.bar{padding:0 17px;height:46px;background:#202640;border-bottom:1px solid #394262;font-size:14px;font-weight:600}
-.bar svg{color:var(--mint)}button{cursor:pointer;font:inherit;color:inherit;background:#262e4c;border:1px solid #444e72;border-radius:8px;justify-content:center;padding:8px 12px;font-size:14px}button:hover{background:#384163}button:focus-visible{outline:2px solid var(--mint)}.bare{background:none;border:0;padding:5px;color:#b9c4df}
-#terminal{background:#090e20f7;border-color:#536086}#screen{height:clamp(340px,51vh,575px);overflow:auto;scrollbar-color:#40496c transparent;padding:22px;font:15px/1.7 var(--mono);cursor:text}
+section,dialog,nav{background:var(--panel,#11162bf7);border:1px solid var(--border,#495172);border-radius:14px;box-shadow:0 15px 42px #03061770;overflow:hidden}
+section{min-width:0}.bar{padding:0 17px;height:46px;background:var(--raised,#202640);border-bottom:1px solid var(--border,#394262);font-size:14px;font-weight:600}
+.bar svg{color:var(--mint)}button{cursor:pointer;font:inherit;color:inherit;background:var(--raised,#262e4c);border:1px solid var(--border,#444e72);border-radius:8px;justify-content:center;padding:8px 12px;font-size:14px}button:hover{background:var(--hover,#384163)}button:focus-visible{outline:2px solid var(--mint)}.bare{background:none;border:0;padding:5px;color:var(--sub,#b9c4df)}
+#terminal{background:var(--console,#090e20f7);border-color:var(--border,#536086)}#screen{height:clamp(340px,51vh,575px);overflow:auto;scrollbar-color:var(--border,#40496c) transparent;padding:22px;font:15px/1.7 var(--mono);cursor:text}
 #log{white-space:pre-wrap;overflow-wrap:anywhere}.line{gap:8px;flex-wrap:wrap}.line span{overflow-wrap:anywhere}input{flex:1;min-width:90px;width:10px;font:inherit;color:white;caret-color:var(--mint);background:none;border:none;outline:none}
-small,.muted{color:var(--dim)}.bad{color:#ff849d}.violet{color:#c1a4ff}.status{font:12px var(--mono);padding:11px 18px;background:#151c33;color:var(--dim)}
-article{padding:22px 24px}.label{font:bold 12px var(--mono);letter-spacing:1.4px;color:var(--mint)}h1,h2{line-height:1.2;font-size:clamp(22px,2vw,29px);letter-spacing:-.6px;margin:12px 0}p{color:#c4cbe2;margin:10px 0 18px}h3{font:600 12px var(--mono);color:var(--dim);letter-spacing:1.4px;text-transform:uppercase;margin:21px 0 9px}.goal{display:flex;gap:10px;margin:7px 0;font-size:14px}.chips{display:flex;gap:8px;flex-wrap:wrap}.chips button,code{font:14px var(--mono);color:#c9b5ff;background:#2b2548;padding:5px 9px;border-color:#554478}
-footer{padding:16px 20px;border-top:1px solid #333b58;gap:8px}.primary{background:var(--mint);color:#091a25;font-weight:bold;border-color:transparent}.primary:hover{background:#adffe6}
-nav{padding:8px;width:max-content;max-width:96%;margin:0 auto 24px;gap:4px;background:#0f142cec}nav button{border:0;background:transparent;flex-direction:column;gap:4px;font-size:12px;min-width:76px;padding:7px}nav svg{width:26px;height:26px;color:var(--mint)}nav button:nth-child(2) svg{color:#c4a3ff}nav button:nth-child(3) svg{color:#ffbf71}nav button:last-child svg{color:#80caff}
+small,.muted{color:var(--dim)}.bad{color:#ff849d}.violet{color:var(--secondary,#c1a4ff)}.status{font:12px var(--mono);padding:11px 18px;background:var(--raised,#151c33);color:var(--dim)}
+article{padding:22px 24px}.label{font:bold 12px var(--mono);letter-spacing:1.4px;color:var(--mint)}h1,h2{line-height:1.2;font-size:clamp(22px,2vw,29px);letter-spacing:-.6px;margin:12px 0}p{color:var(--body,#c4cbe2);margin:10px 0 18px}h3{font:600 12px var(--mono);color:var(--dim);letter-spacing:1.4px;text-transform:uppercase;margin:21px 0 9px}.goal{display:flex;gap:10px;margin:7px 0;font-size:14px}.chips{display:flex;gap:8px;flex-wrap:wrap}.chips button,code{font:14px var(--mono);color:var(--secondary,#c9b5ff);background:var(--tag,#2b2548);padding:5px 9px;border-color:var(--border,#554478)}
+footer{padding:16px 20px;border-top:1px solid var(--border,#333b58);gap:8px}.primary{background:var(--mint);color:#091a25;font-weight:bold;border-color:transparent}.primary:hover{background:var(--hoverAccent,#adffe6)}
+nav{padding:8px;width:max-content;max-width:96%;margin:0 auto 24px;gap:4px;background:var(--panel,#0f142cec)}nav button{border:0;background:transparent;flex-direction:column;gap:4px;font-size:12px;min-width:76px;padding:7px}nav svg{width:26px;height:26px;color:var(--mint)}nav button:nth-child(2) svg{color:var(--secondary,#c4a3ff)}nav button:nth-child(3) svg{color:#ffbf71}nav button:last-child svg{color:var(--secondary,#80caff)}
 dialog{width:min(480px,94%);max-height:85vh;overflow:auto;color:inherit;padding:25px}dialog::backdrop{background:#03071cb8}dialog button{margin:8px 0}dialog pre{white-space:pre-wrap;color:var(--mint)}[hidden]{display:none!important}#notice{font-size:14px;padding:0 22px 12px}
 @media(max-width:850px){main{grid-template-columns:1fr;margin-top:105px}header span{display:none}#screen{height:295px;padding:15px;font-size:14px}article{padding:18px}footer button{padding:8px}nav button{min-width:58px}header{gap:8px}header time{font-size:11px}}
 
 dialog:has(#page){width:min(810px,96%);padding:18px 24px}
-#page{overflow:auto;max-height:47vh;min-height:18vh;background:#090e20;color:#e3e6ff;padding:14px;font:14px/1.5 var(--mono);overflow-wrap:anywhere;border-radius:8px}
-#page:focus{outline:1px solid #586584}
+#page{overflow:auto;max-height:47vh;min-height:18vh;background:var(--well,#090e20);color:var(--body,#e3e6ff);padding:14px;font:14px/1.5 var(--mono);overflow-wrap:anywhere;border-radius:8px}
+#page:focus{outline:1px solid var(--border,#586584)}
 #topics button{margin:0}
 #topics button.primary,mark{background:var(--mint);color:#091a25}
 #scope{font-size:13px;margin:12px 0 4px}
 .tools{gap:6px;flex-wrap:wrap}
-#find{border:1px solid #495172;border-radius:7px;padding:7px 10px;background:#090e20}
+#find{border:1px solid var(--border,#495172);border-radius:7px;padding:7px 10px;background:var(--well,#090e20)}
 #find:focus{border-color:var(--mint)}
 @media(max-width:480px){nav{overflow-x:auto}nav button{padding:5px 2px;min-width:52px;font-size:11px}dialog:has(#page){padding:12px}#page{font-size:12px;padding:7px}}
 
 #touch{display:none}
 @media(max-width:850px),(pointer:coarse){
- #touch{display:flex;gap:5px;padding:6px 8px;background:#151c33}
+ #touch{display:flex;gap:5px;padding:6px 8px;background:var(--raised,#151c33)}
  #touch button{flex:1;min-height:44px;padding:5px;touch-action:manipulation}
  #cmd,#find{font-size:16px}
  .line{flex-wrap:nowrap;align-items:baseline;gap:1ch}
@@ -57,55 +57,52 @@ dialog:has(#page){width:min(810px,96%);padding:18px 24px}
 main{margin-top:clamp(18px,5vh,60px);grid-template-columns:minmax(0,1.55fr) minmax(340px,1fr)}
 #screen{height:clamp(240px,36vh,440px)}
 #desk{min-width:0;display:grid;gap:14px}
-#lesson{padding:16px 20px;background:#10162df7;border-color:#565486}
+#lesson{padding:16px 20px;background:var(--panel,#10162df7);border-color:var(--border,#565486)}
 #lesson h2{font-size:20px;margin-top:6px}
 #lesson p{margin:10px 0}
-#lesson pre,dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 var(--mono);background:#080e23;color:var(--mint);padding:12px;border-radius:8px;margin:8px 0}
+#lesson pre,dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 var(--mono);background:var(--well,#080e23);color:var(--mint);padding:12px;border-radius:8px;margin:8px 0}
 button:disabled{opacity:.4;cursor:default}
 .flow,.tree{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
-.flow span{background:#143541;color:var(--mint);border:1px solid #275968;padding:4px 8px;font:13px var(--mono);border-radius:6px;overflow-wrap:anywhere}
+.flow span{background:var(--selected,#143541);color:var(--mint);border:1px solid var(--border,#275968);padding:4px 8px;font:13px var(--mono);border-radius:6px;overflow-wrap:anywhere}
 .errors span{background:#452338;color:#ff9eb1;border-color:#804158}
 .tree code{overflow-wrap:anywhere;font-size:12px}
 #groups summary{cursor:pointer;padding:12px 0;color:var(--mint);font-weight:bold}
 #groups button{justify-content:start;width:100%;text-align:left}
-#code{padding:12px;line-height:24px;background:#080e23;color:#eeefff;width:100%;height:40vh;font:16px/24px var(--mono);tab-size:2;resize:vertical}
+#code{padding:12px;line-height:24px;background:var(--well,#080e23);color:var(--text,#eeefff);width:100%;height:40vh;font:16px/24px var(--mono);tab-size:2;resize:vertical}
 dialog:has(#code){width:min(740px,96%)}
 #example{white-space:pre-wrap}
 @media(max-width:850px){main{grid-template-columns:minmax(0,1fr);margin-top:15px}#lesson{padding:12px}#lesson pre{font-size:13px}#lesson .row{gap:5px}#lesson button{min-height:42px}#screen{height:clamp(180px,35dvh,300px)}}
 #prediction{margin-top:14px;border-top:1px solid #ffffff20;padding-top:10px}
-#prediction summary{color:#cfc1ff;font-size:14px;cursor:pointer}
+#prediction summary{color:var(--secondary,#cfc1ff);font-size:14px;cursor:pointer}
 #prediction .right{color:var(--mint)}
 #topics{position:relative;max-height:120px;overflow:auto;padding:4px}
 #lesson .flow span{white-space:pre-wrap}
-#query{background:#080e23;padding:10px;font-size:16px}
+#query{background:var(--well,#080e23);padding:10px;font-size:16px}
 #query:focus{outline:1px solid var(--mint)}
 
-.inspector{border-top:1px solid #414761;padding-top:14px;margin-top:14px}
+.inspector{border-top:1px solid var(--border,#414761);padding-top:14px;margin-top:14px}
 .inspector .chips{margin:12px 0}
 .inspector .flow{margin-bottom:10px}
 .tugo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.tugo button{color:var(--mint);background:#101f33;padding:8px 2px;display:grid;gap:2px}
-.tugo button:nth-child(2){color:#b69aff}
+.tugo button{color:var(--mint);background:var(--raised,#101f33);padding:8px 2px;display:grid;gap:2px}
+.tugo button:nth-child(2){color:var(--secondary,#b69aff)}
 .tugo button:nth-child(3){color:#ffcd8d}
 .tugo button:nth-child(4){color:#8acbff}
-.tugo button.picked{border-color:currentColor;background:#263353}
+.tugo button.picked{border-color:currentColor;background:var(--hover,#263353)}
 .tugo strong{font:700 16px var(--mono)}
 .tugo b{font:700 20px var(--mono);letter-spacing:1px}
 .tugo span{font-size:12px}
 #rawMode{font:14px/1.5 var(--mono);overflow-wrap:anywhere;margin-bottom:8px}
-#lesson #meaning{font-size:14px;color:#e0e6ff}
+#lesson #meaning{font-size:14px;color:var(--body,#e0e6ff)}
 #children,#refs{margin:8px 0}
 #memory .changed span{border-color:var(--mint);box-shadow:0 0 0 2px #64f5cf24}
 #memory p{font:14px/1.6 var(--mono);overflow-wrap:anywhere}
 
-#example:not(:empty){background:#0a2130;color:var(--mint);border-left:3px solid var(--mint);padding:12px;font:15px/1.6 var(--mono);overflow-wrap:anywhere}
+#example:not(:empty){background:var(--selected,#0a2130);color:var(--mint);border-left:3px solid var(--mint);padding:12px;font:15px/1.6 var(--mono);overflow-wrap:anywhere}
 #lesson{padding:0}
 #lessonBody{padding:14px 18px}
 .move{display:none}
 .output{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
-.outTools{display:flex;gap:6px;margin:4px 0 10px}
-.outTools button{font:12px var(--mono);padding:4px 10px;color:var(--mint)}
-#copyText{width:100%;height:32vh;font:16px var(--mono)}
 @media(min-width:851px){#desk{display:flex;flex-direction:column}#desk #terminal,#desk #lesson,main #dispatch{order:0!important}}
 @media(max-width:850px){
  #desk{display:contents}
@@ -115,24 +112,23 @@ dialog:has(#code){width:min(740px,96%)}
  .bar button,#lesson .bar button{min-width:36px;min-height:42px;font-size:17px}
  #map{font-size:13px}
  #lessonBody{padding:12px}
- .outTools button{min-height:38px;padding:6px 14px}
  #screen{height:clamp(210px,44dvh,390px)}
 }
 @media(max-width:375px){.bar svg{display:none}.bar{font-size:13px}.bar button,#lesson .bar button{min-width:32px;padding:3px}}
 #matches{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-#matches .yes{color:var(--mint);background:#143541}
+#matches .yes{color:var(--mint);background:var(--selected,#143541)}
 #matches .no{color:#ffa4b6;background:#452338}
-#pattern{padding:8px;font:16px var(--mono);border:1px solid #75629a;border-radius:7px;background:#090e20}
+#pattern{padding:8px;font:16px var(--mono);border:1px solid var(--border,#75629a);border-radius:7px;background:var(--well,#090e20)}
 #pattern:focus{border-color:var(--mint)}
-#sectionName{margin-top:8px;color:#bcb1e0;font-size:13px}
+#sectionName{margin-top:8px;color:var(--secondary,#bcb1e0);font-size:13px}
 
 .syntax{margin:12px 0}
 .syntax code{display:block;overflow-wrap:anywhere;white-space:pre-wrap;padding:8px 10px;border-radius:6px;line-height:1.5}
 .syntax small{display:block;margin-top:4px}
-#completion{position:sticky;top:0;z-index:5;background:#10283b;color:var(--mint);border-bottom:1px solid #54dbbc;box-shadow:0 4px 16px #07051e55;padding:5px max(8px,3vw)}
+#completion{position:sticky;top:0;z-index:5;background:var(--selected,#10283b);color:var(--mint);border-bottom:1px solid var(--signal,#54dbbc);box-shadow:0 4px 16px #07051e55;padding:5px max(8px,3vw)}
 .receiptRow{display:flex;align-items:center;gap:8px;max-width:1210px;margin:auto}
 #receipt{flex:1;font-size:15px;line-height:1.3}
-#recap{max-width:1210px;margin:6px auto;color:#edf5ff;max-height:25dvh;overflow:auto}
+#recap{max-width:1210px;margin:6px auto;color:var(--text,#edf5ff);max-height:25dvh;overflow:auto}
 #completion button{min-height:38px}
 #dismissReceipt{width:38px}
 @media(max-width:520px){
@@ -142,16 +138,16 @@ dialog:has(#code){width:min(740px,96%)}
  #completion button{font-size:13px;padding:6px;min-height:42px}
 }
 #openIntro{color:var(--mint);font:13px var(--mono);padding:6px 9px}
-#intro{width:min(540px,94%);padding:0;background:#11162b}
-#intro .bar{position:sticky;top:0;height:auto;padding:6px 16px;background:#202640}
+#intro{width:min(540px,94%);padding:0;background:var(--panel,#11162b)}
+#intro .bar{position:sticky;top:0;height:auto;padding:6px 16px;background:var(--raised,#202640)}
 #intro button{margin-block:0;min-height:44px}
 #intro article{padding:16px clamp(14px,4vw,24px)}
 #intro h2{margin-top:0}
 #intro dl{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:14px}
 #intro dt{display:flex;align-items:center;gap:8px;font-weight:600;align-self:start}
 #intro svg{color:var(--mint)}
-#intro dd{margin:0;color:#c4cbe2}
-#intro .tip{background:#0a2130;border-radius:8px;padding:12px;margin:16px 0 0}
+#intro dd{margin:0;color:var(--body,#c4cbe2)}
+#intro .tip{background:var(--selected,#0a2130);border-radius:8px;padding:12px;margin:16px 0 0}
 #intro footer{flex-wrap:wrap;justify-content:space-between;padding:10px 16px}
 #intro label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px;cursor:pointer}
 #hideIntro{min-width:18px;height:18px;margin:0;accent-color:var(--mint);outline:revert}
@@ -164,17 +160,17 @@ dialog:has(#code){width:min(740px,96%)}
  header strong{letter-spacing:1px}
  #openIntro{padding:8px 6px}
 }
-#inspect{padding:10px 16px;background:#131c34;border-top:1px solid #37476a}
+#inspect{padding:10px 16px;background:var(--raised,#131c34);border-top:1px solid var(--border,#37476a)}
 #inspect summary,.syntax summary,#syntaxHint summary{color:var(--mint);cursor:pointer;padding:5px 0}
 .parts,#stages{margin:8px 0;gap:6px}
 .parts button,#stages button{margin:0;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
 .parts button[aria-pressed=true],#stages button[aria-pressed=true]{color:#081b26;background:var(--mint)}
 .parts+p{font-size:14px;margin:6px 0;overflow-wrap:anywhere}
-#stagePreview{font:13px/1.5 var(--mono);background:#080e23;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:230px;overflow:auto}
+#stagePreview{font:13px/1.5 var(--mono);background:var(--well,#080e23);padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:230px;overflow:auto}
 #syntaxHint pre{max-width:100%}
 #rangeTopics{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:16px 0}
 #rangeTopics button,#answers button{width:100%;min-height:46px;justify-content:start;text-align:left;margin:0;padding:8px}
-#rangeTopics [aria-pressed=true],#answers .right{background:#113b40;color:var(--mint);border-color:var(--mint)}
+#rangeTopics [aria-pressed=true],#answers .right{background:var(--selected,#113b40);color:var(--mint);border-color:var(--mint)}
 #rangeTopics [aria-pressed=true]::before{content:"✓"}
 #answers{display:grid;gap:8px;margin:16px 0}
 #answers button:disabled{opacity:.8;cursor:default}
@@ -182,51 +178,51 @@ dialog:has(#code){width:min(740px,96%)}
 #rangeLink{width:100%;color:var(--mint)}
 @media(max-width:480px){nav{display:grid;grid-template-columns:repeat(3,1fr);width:94%}#rangeTopics button{font-size:13px;padding:6px;gap:4px;overflow-wrap:anywhere}dialog:has(#rangeTopics){padding:16px}}
 #drillTools{padding:8px 16px}
-#practiceButtons{justify-content:space-between;position:sticky;bottom:0;background:#11162b;padding:6px 0}
+#practiceButtons{justify-content:space-between;position:sticky;bottom:0;background:var(--panel,#11162b);padding:6px 0}
 #practiceButtons button{margin:0;flex:auto}
 header svg{width:29px;height:29px}
 #focusDrills{gap:6px}
-#focusDrills button{flex:auto;min-height:44px;color:var(--mint);background:#113b40;border-color:#35786e;margin:0}
-#focusDrills button:hover{background:#1d5256}
+#focusDrills button{flex:auto;min-height:44px;color:var(--mint);background:var(--selected,#113b40);border-color:var(--border,#35786e);margin:0}
+#focusDrills button:hover{background:var(--hover,#1d5256)}
 #practicePreview{margin-top:14px}
 #previewLabel{cursor:pointer;color:var(--mint);padding:6px 0}
 #previewNote{font-size:14px;margin:4px 0 10px}
-#trialPattern{width:100%;border:1px solid #70609b;border-radius:6px;padding:8px;font:16px var(--mono)}
+#trialPattern{width:100%;border:1px solid var(--border,#70609b);border-radius:6px;padding:8px;font:16px var(--mono)}
 #trialPattern:focus{outline:2px solid var(--mint)}
-#previewRows{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 var(--mono);background:#080e23;border-radius:8px;padding:10px}
-#explorer{--line:#333e60;--surface:#161d36;width:min(1110px,96vw);max-width:96vw;height:min(690px,90vh);height:min(690px,90dvh);max-height:94dvh;padding:0;overflow:hidden;background:#10162a}
+#previewRows{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 var(--mono);background:var(--well,#080e23);border-radius:8px;padding:10px}
+#explorer{--line:var(--border,#333e60);--surface:var(--raised,#161d36);width:min(1110px,96vw);max-width:96vw;height:min(690px,90vh);height:min(690px,90dvh);max-height:94dvh;padding:0;overflow:hidden;background:var(--panel,#10162a)}
 #explorer[open]{display:flex;flex-direction:column}
-#explorer button{margin:0;background:transparent;border:1px solid transparent;gap:8px;min-width:34px;min-height:34px;padding:5px 8px;color:#dae1fa}
-#explorer button:hover:not(:disabled){background:#283354}
+#explorer button{margin:0;background:transparent;border:1px solid transparent;gap:8px;min-width:34px;min-height:34px;padding:5px 8px;color:var(--body,#dae1fa)}
+#explorer button:hover:not(:disabled){background:var(--hover,#283354)}
 #explorer button:focus-visible,#explorer input:focus,#explorer select:focus,#fxText:focus{outline:2px solid var(--mint);outline-offset:-2px}
-#explorer button[aria-pressed=true],#explorer button[aria-current=true]{background:#223e50;border-color:#417263;color:var(--mint)}
+#explorer button[aria-pressed=true],#explorer button[aria-current=true]{background:var(--selected,#223e50);border-color:var(--border,#417263);color:var(--mint)}
 #explorer button:disabled{opacity:.32}
 .fxTitle,.fxTools,.fxFilters,.fxGroup,#fxCrumbs,.fxPreviewBar{display:flex;align-items:center;gap:8px}
 .fxTitle,.fxTools,.fxFilters{border-bottom:1px solid var(--line);padding:10px 14px;flex:none}
-.fxTitle{background:#222b49;padding-block:7px}
+.fxTitle{background:var(--raised,#222b49);padding-block:7px}
 .fxTitle svg{color:#ffbf71}
 .fxTitle small{font:12px var(--mono);margin-left:6px}
 .fxTools{background:var(--surface)}
 .fxGroup{gap:2px}
 #explorer .fxGroup button{font-size:20px;line-height:1}
-#fxCrumbs{padding:2px 4px;flex:1;min-width:0;overflow:auto;gap:0;background:#0b1022;border:1px solid var(--line);border-radius:8px;scrollbar-width:thin}
+#fxCrumbs{padding:2px 4px;flex:1;min-width:0;overflow:auto;gap:0;background:var(--well,#0b1022);border:1px solid var(--line);border-radius:8px;scrollbar-width:thin}
 #explorer #fxCrumbs button{font:13px var(--mono);white-space:nowrap;flex:none}
-#fxCrumbs button+button:before{content:"/";color:#7284a9;margin-right:3px}
+#fxCrumbs button+button:before{content:"/";color:var(--border,#7284a9);margin-right:3px}
 #fxCrumbs button:nth-child(2):before{content:none}
 #fxCrumbs button:last-child{color:var(--mint)}
 .fxBody{display:grid;grid-template-columns:174px minmax(0,1fr) minmax(275px,31%);flex:1;min-height:0;position:relative}
-#fxPlaces,#fxItems,#fxPreview,#fxText{overflow:auto;scrollbar-color:#46547e transparent;scrollbar-width:thin}
+#fxPlaces,#fxItems,#fxPreview,#fxText{overflow:auto;scrollbar-color:var(--border,#46547e) transparent;scrollbar-width:thin}
 #fxPlaces{border-right:1px solid var(--line);background:var(--surface);padding:4px 10px 16px}
 #fxPlaces h3{margin:16px 8px 8px}
 #explorer #fxPlaces button{width:100%;justify-content:flex-start;min-height:40px;text-align:left}
 #fxPlaces span,.fxName,#fxStatus{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#fxPlaces svg{color:#acbbef}
+#fxPlaces svg{color:var(--secondary,#acbbef)}
 #fxPlaces .fxGlyph{width:21px;height:20px}
 .fxMain,#fxPreview{display:flex;flex-direction:column;min-height:0;min-width:0}
 .fxFilters{flex-wrap:wrap}
-#fxSearch,#fxSort,#explorer #fxHidden{height:36px;border:1px solid #414d70;border-radius:7px;font-size:13px;padding:6px 9px}
-#fxSearch,#fxSort{color:#e1e8ff;background:#0b1022;color-scheme:dark}
-#fxSearch::placeholder{color:#aab6d5}
+#fxSearch,#fxSort,#explorer #fxHidden{height:36px;border:1px solid var(--border,#414d70);border-radius:7px;font-size:13px;padding:6px 9px}
+#fxSearch,#fxSort{color:var(--body,#e1e8ff);background:var(--well,#0b1022);color-scheme:dark}
+#fxSearch::placeholder{color:var(--sub,#aab6d5)}
 #fxHidden:before{content:"";width:9px;height:9px;border-radius:50%;border:1px solid currentColor}
 #fxHidden[aria-pressed=true]:before{background:currentColor}
 #fxItems{flex:1;align-content:start;padding:8px;min-height:0}
@@ -245,14 +241,14 @@ header svg{width:29px;height:29px}
 #fxStatus{border-top:1px solid var(--line);padding:9px 16px;color:var(--dim);font-size:13px}
 #fxItems p{text-align:center;grid-column:1/-1;padding:24px 0}
 #fxPreview{border-left:1px solid var(--line);background:var(--surface);padding:12px 16px;gap:10px}
-.fxPreviewBar{flex:none;font-size:13px;color:#bec9e4}
+.fxPreviewBar{flex:none;font-size:13px;color:var(--sub,#bec9e4)}
 #fxMeta{overflow-wrap:anywhere}
 #fxMeta strong{display:block;font-size:16px;line-height:1.4}
 #fxMeta .fxGlyph{width:60px;height:55px;margin:6px 0}
 #fxMeta dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;font-size:13px;margin:10px 0 2px}
 #fxMeta dt{color:var(--dim)}
 #fxMeta dd{margin:0;font-family:var(--mono)}
-#explorer #fxText{flex:1;min-height:125px;margin:0;font-size:13px;color:#e1e8ff;tab-size:4}
+#explorer #fxText{flex:1;min-height:125px;margin:0;font-size:13px;color:var(--body,#e1e8ff);tab-size:4}
 #explorer #fxText.bad{color:#ff9bb2}
 .fxWide #fxPreview{position:absolute;inset:0;border:0;z-index:1}
 .fxWide #fxMeta .fxGlyph{display:none}
@@ -292,6 +288,109 @@ header svg{width:29px;height:29px}
  .fxSelected #fxPreview{display:flex;position:absolute;inset:0;z-index:1}
 }
 
+/* Original Neon Harbor colors remain the fallbacks on the component rules. */
+html[data-theme=classic]{
+ --desk:#006968;--panel:#22292a;--raised:#303838;--bar:#153f52;--well:#101616;
+ --console:#000;--signal:#7dff98;--terminalInk:#64ff78;--secondary:#9fddff;
+ --border:#627272;--text:#f1f4f2;--body:#d5dfdc;--sub:#bfceca;--tag:#18322a;
+ --selected:#194931;--hover:#455354;--hoverAccent:#bcffc8;
+ --frame:#bfc4c4;--light:#f2f5f4;--shadow:#424747;--title:#003d68;--titleEnd:#167474;
+}
+html[data-theme=hacker]{
+ --desk:#070405;--panel:#100c0d;--raised:#211415;--bar:#2b1013;--well:#070405;
+ --console:#000;--signal:#ff6565;--terminalInk:#ff4b4b;--secondary:#ff9b8f;
+ --border:#773035;--text:#ffe6e4;--body:#e9c3c1;--sub:#d7a09e;--tag:#321315;
+ --selected:#48191e;--hover:#502024;--hoverAccent:#ff9a8e;
+ --frame:#271617;--light:#9d393e;--shadow:#000;--title:#72151b;--titleEnd:#210609;
+}
+html[data-theme=signal]{
+ --desk:#070b10;--panel:#0c1116f7;--raised:#17232c;--bar:#17232b;--well:#080e12;
+ --console:#030609f7;--signal:#ffe140;--terminalInk:#a6edff;--secondary:#83e4ff;
+ --border:#3c5665;--text:#f1faff;--body:#cee4ef;--sub:#a9c6d3;--tag:#112c38;
+ --selected:#37331a;--hover:#2b4653;--hoverAccent:#fff596;
+}
+html[data-theme=samurai]{
+ --desk:#090708;--panel:#100e10f7;--raised:#20191b;--bar:#241a1d;--well:#0a0809;
+ --console:#060506f7;--signal:#ff575f;--terminalInk:#fffafa;--secondary:#fff;
+ --border:#654047;--text:#fff;--body:#eadfe1;--sub:#cbb6b9;--tag:#302024;
+ --selected:#42171d;--hover:#48242a;--hoverAccent:#ff918c;
+}
+#themeButton{font:13px var(--mono);color:var(--mint);padding:6px 9px}
+#themeChoices{display:grid;gap:8px;margin-bottom:14px}
+#themeChoices button{margin:0;text-align:left;justify-content:flex-start;padding:12px;gap:14px}
+#themeChoices small{display:block;font-size:13px}
+#themeChoices button[aria-pressed=true]{border-color:var(--mint);background:var(--selected,#143541)}
+#themeChoices button[aria-pressed=true]:after{content:'✓';margin-left:auto;color:var(--mint);font-size:20px}
+.swatch{display:flex;width:60px;height:38px;border:1px solid #ffffff50;border-radius:4px;overflow:hidden;flex:none}
+.swatch span{flex:1}
+#promptQuiz fieldset{margin:14px 0 0;padding:10px 12px;min-width:0;border:1px solid var(--border,#495172)}
+#promptQuiz legend{font-weight:600}
+#promptQuiz button{margin:5px 0;width:100%;justify-content:start;font-family:var(--mono);overflow-wrap:anywhere;text-align:left}
+#promptQuiz .correctChoice{opacity:1;color:var(--mint);border-color:var(--mint)}
+#promptQuiz p:empty{display:none}
+#promptParts{gap:3px}
+#promptParts button{padding:7px 6px;min-width:29px}
+#partNote{min-height:3em}
+#cmd{color:inherit}
+#screen{color:var(--terminalInk,inherit)}
+#screen .violet{color:var(--terminalInk,var(--secondary,#c1a4ff))}
+#screen .bad{color:#ff9494}
+#prompt{overflow-wrap:anywhere}
+#log>div{min-height:1.7em}
+html:not([data-theme=harbor]) :is(.bar,.fxTitle,#intro .bar){background:var(--bar)}
+html:not([data-theme=harbor]) :is(nav svg,.bar svg,#explorer .fxTitle svg){color:var(--signal)}
+html:not([data-theme=harbor]) :is(.primary,mark,#topics button.primary){color:#090909}
+html:not([data-theme=harbor]) :is(#intro,#panel,#explorer){background:var(--panel)}
+html:not([data-theme=harbor]) :is(#pattern,#query,#find,#code,#trialPattern,#fxSearch,#fxSort){color:var(--text)}
+html:is([data-theme=classic],[data-theme=hacker]) canvas{display:none}
+html:is([data-theme=classic],[data-theme=hacker]) body{
+ background-color:var(--desk);background-image:radial-gradient(#0002 1px,transparent 1px);
+ background-size:3px 3px;font-family:Arial,Helvetica,sans-serif
+}
+html:is([data-theme=classic],[data-theme=hacker]) :is(button,section,nav,dialog,pre,code,input,select,details,.tip,.flow span,.swatch,#fxCrumbs,#fxText,#example){
+ border-radius:0!important
+}
+html:is([data-theme=classic],[data-theme=hacker]) :is(#terminal,#dispatch,#lesson,nav,dialog){
+ border:3px solid var(--frame);outline:1px solid var(--light);
+ box-shadow:2px 2px 0 var(--shadow),4px 4px 0 #0005
+}
+html:is([data-theme=classic],[data-theme=hacker]) :is(.bar,.fxTitle,#intro .bar){
+ background:linear-gradient(90deg,var(--title),var(--titleEnd));color:white;border-bottom:2px solid var(--frame);
+ font-family:var(--mono);font-weight:bold
+}
+html:is([data-theme=classic],[data-theme=hacker]) :is(.bar,.fxTitle) button{color:#fff}
+html:is([data-theme=classic],[data-theme=hacker]) #screen{background:black;box-shadow:inset 2px 2px var(--shadow);padding:15px}
+html:is([data-theme=classic],[data-theme=hacker]) #screen em{color:var(--terminalInk)}
+html:is([data-theme=classic],[data-theme=hacker]) :is(header,nav,.status){background:var(--frame);color:var(--text)}
+html:is([data-theme=classic],[data-theme=hacker]) button:not(.bare):not(.primary){box-shadow:inset 1px 1px #ffffff38,inset -1px -1px #0007}
+html:is([data-theme=classic],[data-theme=hacker]) button:active:not(:disabled){box-shadow:inset 2px 2px #0006}
+html[data-theme=classic] :is(header,header span,header em,nav,nav button,.status,.status em){color:#121919}
+html[data-theme=classic] nav svg{color:#003d68}
+html[data-theme=classic] :is(header button,nav button){background:#cfd4d4;color:#121919;border:2px outset #e3e6e5}
+html[data-theme=classic] :is(header button,nav button):hover{background:#e4e8e8}
+html[data-theme=classic] :is(#themeButton,#openIntro){color:#101919}
+html[data-theme=classic] header{border-bottom:2px outset #e5e8e8}
+html[data-theme=hacker] body{background-image:repeating-linear-gradient(0deg,#4e111126 0 1px,transparent 1px 4px)}
+html[data-theme=hacker] #screen{background:repeating-linear-gradient(0deg,#110000 0 1px,#000 1px 4px)}
+html[data-theme=signal] :is(section,nav,dialog){border-radius:3px}
+html[data-theme=signal] .bar{box-shadow:inset 4px 0 var(--signal)}
+html[data-theme=samurai] :is(#terminal,#dispatch,#lesson){border-top:2px solid var(--signal);border-radius:6px}
+html[data-theme=samurai] .bar{background:linear-gradient(105deg,#470d15,#171113 64%);letter-spacing:.4px}
+@media(max-width:850px),(pointer:coarse){
+ #screen .line{flex-wrap:wrap;gap:0 1ch}
+ #screen #prompt{max-width:100%;min-width:0;font-size:clamp(12px,3.5vw,16px)}
+ #screen #cmd{min-width:min(16ch,100%);flex:1 1 16ch}
+ #themeButton,#openIntro{min-height:38px}
+}
+@media(max-width:560px){header time{display:none}}
+@media(max-width:420px){
+ header{gap:5px;font-size:12px}
+ header strong{letter-spacing:0}
+ #themeButton,#openIntro{padding:5px;font-size:12px}
+ header em{white-space:nowrap}
+}
+@media(max-width:335px){header>svg{display:none}}
+
 </style>
 <canvas aria-hidden="true"></canvas>
 <aside id="completion" hidden aria-label="Mission result">
@@ -304,7 +403,7 @@ header svg{width:29px;height:29px}
  <div id="recap" hidden></div>
 </aside>
 <header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="#5ef5d3" d="M5 1h6v2h2v5h1v2h1v3h-3v2H4v-2H1v-3h1V8h1V3h2z"/><path fill="#101630" d="M5 3h6v2h1v7H4V5h1z"/><path fill="white" d="M5 5h2v2H5zm4 0h2v2H9zm-3 4h4v1h1v3H5v-3h1z"/><path fill="#ffc576" d="M7 7h2v1H7zm-4 7h4v2H3zm6 0h4v2H9z"/></svg>
-<strong>BEGINNIX</strong><span> / Neon Harbor OS</span><button id="openIntro" aria-haspopup="dialog">Intro</button><em class="push" id="score"></em><span>• Simulator</span><time></time></header>
+<strong>BEGINNIX</strong><span> / Neon Harbor OS</span><button id="openIntro" aria-haspopup="dialog">Intro</button><button id="themeButton" aria-haspopup="dialog">Theme</button><em class="push" id="score"></em><span>• Simulator</span><time></time></header>
 
 <main>
 <div id="desk"><section id="terminal"><div class="bar"><i data-icon="Terminal"></i>Terminal <span class="push"></span><button class="bare move" id="terminalUp" aria-label="Move terminal up">↑</button><button class="bare move" id="terminalDown" aria-label="Move terminal down">↓</button><button class="bare" data-hide="terminal" aria-label="Minimize terminal">━</button></div>
@@ -321,7 +420,7 @@ header svg{width:29px;height:29px}
  <div id="stageView"><small>Select a stage to preview up to six lines of standard output.</small><div class="chips" id="stages"></div><pre id="stagePreview" aria-live="polite"></pre></div>
  <small>Select a command part to see what it does.</small><div id="words"></div>
 </details>
-<div class="row status"><em>● Connected</em> simulated shell <span class="push">Tab · complete</span></div></section>
+<div class="row status"><em>● Connected</em> simulated <span id="shellStatus">bash</span> <span class="push">Tab · complete</span></div></section>
 <section id="lesson" aria-label="Illustrated lesson"><div class="bar"><i data-icon="Guide"></i>Field Guide<span class="push"></span><button class="bare move" id="lessonUp" aria-label="Move field guide up">↑</button><button class="bare move" id="lessonDown" aria-label="Move field guide down">↓</button><button id="fold" class="bare" aria-expanded="true" aria-controls="lessonBody" aria-label="Toggle field guide">━</button></div><div id="lessonBody"></div></section></div>
 <section id="dispatch"><div class="bar"><i data-icon="Missions"></i><span id="controlTitle">Mission control</span><button class="bare push" id="map">Map</button><button class="bare move" id="dispatchUp" aria-label="Move mission control up">↑</button><button class="bare move" id="dispatchDown" aria-label="Move mission control down">↓</button><button class="bare" data-hide="dispatch" aria-label="Minimize mission control">━</button></div>
 <article><div class="row label"><span id="num"></span><span class="push violet" id="reward"></span></div>
@@ -395,14 +494,15 @@ header svg{width:29px;height:29px}
    <dt><i data-icon="Practice"></i>Practice</dt><dd>Choose topics for terminal drills or quizzes without risking XP.</dd>
    <dt><i data-icon="Manuals"></i>Manuals</dt><dd>Search full Linux references, including options beyond the simulator.</dd>
   </dl>
-  <p class="tip">Check your goals in <em>Mission control</em>. Guided lessons include a step-by-step <em>Field Guide</em>. <span id="firstTip">In Mission 01, try <code>pwd</code> to see which folder you’re in.</span></p>
+  <p class="tip">Check your goals in <em>Mission control</em>. Guided lessons include a step-by-step <em>Field Guide</em>. <span id="firstTip">In Mission 01, explore the prompt and answer two questions in the Field Guide.</span></p>
  </article>
  <footer><label><input type="checkbox" id="hideIntro">Don’t show again</label><button class="primary" id="enterMission"></button></footer>
 </dialog>
 <script>
 // The simulator uses this fictional filesystem.
+const workstation='harbor_workstation'
 const home='/home/rook', initial={
- '/':['home','etc'],'/home':['rook'],'/etc':['hostname'],'/etc/hostname':'neon-harbor',
+ '/':['home','etc'],'/home':['rook'],'/etc':['hostname'],'/etc/hostname':workstation,
  [home]:['supplies','docks','inbox'],
  [home+'/supplies']:['handoff.txt','inventory.txt'],
  [home+'/supplies/handoff.txt']:'Night shift cleared. Collect your radio at Pier 07.',
@@ -429,7 +529,7 @@ const pad=(i,n=2)=>String(i).padStart(n,'0')
 add('Find your bearings','Welcome to the night shift, Rook. Show your location, list your home folder, enter supplies and read handoff.txt. Start with the Field Guide.','pwd ls cd cat',{
  'Show your current location':has('pwd'),'List your home folder':has('home'),'Enter supplies':has('supplies'),'Read handoff.txt':has('handoff')},
  'pwd\nls\ncd supplies\ncat handoff.txt','Start by finding your location. Which name in the listing is a folder you can enter?','A relative path starts where you stand. An absolute path starts at /, the root.',[
- ['Read the prompt','rook @ harbor : ~ $ ▏','You are rook on the computer harbor. The tilde means your home folder. Type after the dollar sign and press Enter or Run. Try pwd to print the full path.'],
+ ['Read the prompt','rook@harbor_workstation:~$ ▏','You are rook on the computer harbor_workstation. The tilde means your home folder. Type after the dollar sign and press Enter or Run. Try pwd to print the full path.'],
  ['See the tree','/\n└─ home\n   └─ rook   ← ~\n      ├─ supplies/\n      └─ inbox/','Folders contain other folders and files. ls lists the names at your current location. The Files dock shows the same tree without changing your location.'],
  ['Know what you can enter','ls supplies    → list its names\ncd supplies    → go inside\npwd            → /home/rook/supplies','Listing a folder lets you look inside without moving. A trailing slash in the live view marks a directory. Try pwd before and after changing folders.'],
  ['Move, then read','cd inbox  →  ~/inbox\ncat dispatch.log\ncd ..     →  ~','cd changes folders. cat prints a text file. Two dots mean the parent folder. Run cd alone to return home. Use ↑ to recall commands.']])
@@ -447,7 +547,7 @@ add('Read the docs','Consult help for cd and read the grep manual. List inbox an
  ['Choose a reference','help cd    → shell built-in\nls --help  → quick usage\nman ls     → full reference','Bash provides built-ins such as cd. The Guide describes our simulation. Manuals include more options than this terminal models. Close a manual with Esc or ×.'],
  ['Read a manual','NAME        purpose\nSYNOPSIS    shape\nDESCRIPTION options','Open man grep. Search for --count with / or the search field. The short letter beside the long name has the same purpose. Enter advances to the next match.'],
  ['Read a usage line','ls [OPTION] [FILE]…\nls          no options or path\nls -l       add details\nls -l inbox choose a folder','Brackets indicate an optional part. The dots mean a part can repeat. Leave both symbols out of the actual command. In a manual, uppercase words like FILE stand for values you provide.'],
- ['Follow a pipe','cat /etc/hostname\n       │ neon-harbor\n       ▼\ngrep harbor  → neon-harbor','Run cat /etc/hostname | grep harbor. The vertical bar feeds lines to grep. You can also give grep a pattern followed by a filename. Try adding -c before the pattern.']])
+ ['Follow a pipe','cat /etc/hostname\n       │ harbor_workstation\n       ▼\ngrep harbor  → harbor_workstation','Run cat /etc/hostname | grep harbor. The vertical bar feeds lines to grep. You can also give grep a pattern followed by a filename. Try adding -c before the pattern.']])
 add('Set up the staging area','Create staging in your home folder. Put an empty arrival.txt inside it.','mkdir touch ls',{
  'Create the directory':()=>isDir('staging'),'Create its empty file':eq('staging/arrival.txt','')},
  'mkdir staging\ntouch staging/arrival.txt','Make the parent folder before creating the empty file inside it.','touch creates a missing file. On Linux it updates timestamps on existing files without erasing them.',[
@@ -1182,8 +1282,9 @@ review(7,'Share a read-only copy','Create a hard link named team to plan. Give t
 review(8,'Log the watch process','Start a background sleep job. Inspect its PID with ps. Write the kernel release and that PID on separate lines in watch.txt.','sleep ps uname echo',
  {'Inspect the latest job':()=>!!state.pid&&has('inspect-'+state.pid)(),'Write the two-line record':()=>!!state.pid&&text('watch.txt')==='6.8.0-harbor\n'+state.pid},
  'sleep 120 &\nps -p "$!"\nuname -r > watch.txt\necho "$!" >> watch.txt','The shell and its latest background job have different identifiers.','The job PID comes from $! and the release comes from uname.')
+const networkReview=missions.length
 review(9,'Document the local service','Save the virtual /etc/hostname to endpoint.txt with curl. Append just the port listening on loopback from ss on line two.','curl ss echo',
- {'Fetch and complete the report':()=>has('fetch')()&&text('endpoint.txt')==='neon-harbor\n8412'},
+ {'Fetch and complete the report':()=>has('fetch')()&&(text('endpoint.txt')===workstation+'\n8412'||has('previous-host-report')()&&text('endpoint.txt')==='neon-harbor\n8412')},
  'curl -o endpoint.txt file:///etc/hostname\nss -lnt\necho 8412 >> endpoint.txt','Check the local address as well as the connection state.','A loopback listener is distinct from one bound to every local address.',()=>put('sockets.txt',rows(70,i=>i===27?'LISTEN 127.0.0.1:8412':i%2?'LISTEN 0.0.0.0:'+(9000+i):'ESTAB 127.0.0.1:'+(8000+i))))
 const sortedReady=lines(12,i=>'P-'+6*i).sort().join('\n')
 review(10,'Run the morning script','Read morning.sh. Make it executable and run it on incoming.txt. Save the sorted unique IDs from its ready-ids.txt in manifest.txt.','cat chmod sort',
@@ -1196,11 +1297,85 @@ review(11,'Close the night shift','Clean dispatch.tsv of carriage returns at lin
 grep '^NIGHT|READY|' clean.txt | cut -d '|' -f 3 | sort -u > handoff.txt`,'Inspect hidden characters before matching whole fields.','Separating cleanup from selection gives you an intermediate file to verify.',()=>put('dispatch.tsv',dirtyLog()))
 function dirtyLog(){return finalLog.map(s=>s.replace('|','\t|')+'\r').join('\n')}
 
+// Append for save compatibility. Only its map position is first.
+const promptLesson=missions.length
+const promptQuestions=[
+ ['In rook@harbor_workstation:~$, who is using which computer?',0,
+  ['rook on harbor_workstation','harbor_workstation on rook','rook on supplies'],
+  'The account is before @. The computer name comes after it.'],
+ ['Which example shows the root account in /etc?',1,
+  ['rook@harbor_workstation:/etc$','root@harbor_workstation:/etc#','rook@harbor_workstation:/$'],
+  'Look for the root username, /etc after the colon and the usual # marker.']
+]
+add('Read the terminal prompt','Explore the prompt in the Field Guide, then answer two questions there. No commands needed.','pwd',{
+ 'Identify the user and computer':has('prompt-0'),
+ 'Recognize a root prompt':has('prompt-1')},
+ '1. rook on harbor_workstation\n2. root@harbor_workstation:/etc#',
+ 'Read from left to right. Which name appears before @? Which character follows the directory?',
+ 'The prompt shows who you are, the computer and your location. Type only the command after the prompt.',[
+ ['Meet your prompt','rook@harbor_workstation:~$','The shell is the program that reads your commands. It prints a prompt when it is ready. Read it as user@host:directory followed by a symbol. Type only your command after the symbol. Select any part below to learn more.'],
+ ['Follow the directory','rook@harbor_workstation:~/supplies$','The colon introduces your working directory. ~ means your home folder, /home/rook. Here ~/supplies means /home/rook/supplies. The command pwd prints the full path.'],
+ ['Compare accounts','root@harbor_workstation:/etc#','Root is the administrator account. Its commands can affect the whole system. A typical prompt ends in # for root and $ for a regular user. Prompts can be customized. The root account and the root directory / are different things. This example never changes your account.']
+])
+sections[0][1].unshift(promptLesson)
+questions.set(promptLesson,['sam@dock:~/logs$','Which part shows the working directory?','~/logs','dock','The directory follows the colon. The name after @ is the computer.'])
+
+function promptGuide(view){
+ view.innerHTML='<div class="inspector"><div class="row tools"><span class="label">Explore the prompt</span><button id="switchAccount" class="push"></button></div><div id="promptParts" class="chips parts"></div><p id="partNote" aria-live="polite"></p><h3>Mission questions · answer both</h3><div id="promptQuiz"></div></div>'
+ let root=false
+ function parts(){
+   $('#switchAccount').textContent=root?'Show regular user':'Show root example'
+   const box=$('#promptParts')
+   box.replaceChildren()
+   const tokens=[
+     [root?'root':'rook',root?'User · root is the administrator. This is a preview only.':'User · rook is your login name.'],
+     ['@','Read @ as “at”. It separates the account from the machine.'],
+     [workstation,'Host · the name of this computer. It stays the same when you change directories.'],
+     [':','The colon separates the hostname from your current directory.'],
+     [root?'/etc':'~',root?'Directory · this example shows the /etc folder.':'Directory · ~ means the current user’s home, /home/rook for you.'],
+     [root?'#':'$',root?'The # is a common root prompt marker. Do not type it.':'The $ marks the end of a typical regular user prompt. Type your command after it.']
+   ]
+   for(const [label,note] of tokens){
+     const b=button(box,label,()=>{
+       for(const item of box.children)item.setAttribute('aria-pressed',String(item===b))
+       $('#partNote').textContent=note
+     })
+   }
+   box.children[root?5:0].onclick()
+ }
+ $('#switchAccount').onclick=()=>{root=!root;parts()}
+ parts()
+ const quiz=$('#promptQuiz')
+ quiz.replaceChildren()
+ for(const [i,[question,correct,options,reason]] of promptQuestions.entries()){
+   const group=document.createElement('fieldset'),title=document.createElement('legend'),feedback=document.createElement('p')
+   title.textContent=(i+1)+'. '+question
+   group.append(title)
+   const solved=state.seen.includes(i)
+   for(const [j,choice] of options.entries()){
+     const b=button(group,choice,()=>{
+       if(j!==correct){
+         feedback.className='bad'
+         feedback.textContent='Try again. '+reason
+         return
+       }
+       record('prompt-'+i);progress();render();autoComplete()
+       if(!state.celebrated)$('#promptQuiz').children[state.seen.includes(0)?1:0].querySelector?.('button')?.focus({preventScroll:true})
+     })
+     b.disabled=solved
+     if(solved&&j===correct)b.className='correctChoice'
+   }
+   feedback.setAttribute('role','status')
+   if(solved)feedback.textContent='✓ Correct. '+reason
+   group.append(feedback);quiz.append(group)
+ }
+}
+
 const courseOrder=sections.flatMap(([,group])=>group)
 const missionNumber=i=>pad(courseOrder.indexOf(i)+1)
 const isPuzzle=i=>i>=33&&i<=40
 
-let state={level:0,done:[],seen:[],cwd:home,free:[]}
+let state={level:courseOrder[0],done:[],seen:[],cwd:home,free:[]}
 function path(s){return walk(s,state.cwd)}
 function walk(s,from){
  let a=s.startsWith('/')?[]:from.split('/').filter(Boolean)
@@ -1993,7 +2168,13 @@ function restore(i){
  try{
  const saved=JSON.parse(localStorage.getItem(savedKey(i)))
  if(saved?.level===i&&Array.isArray(saved.files?.[saved.cwd])){
- Object.assign(state,saved,{done,free});files=state.files;state.celebrated=saved.celebrated??done.includes(i);ensureIds();trace=[];warning='';progress();return
+ Object.assign(state,saved,{done,free});files=state.files
+ // Keep existing reports intact when updating the simulated system label.
+ if(files['/etc/hostname']==='neon-harbor'){
+   files['/etc/hostname']=workstation
+   if(i===networkReview&&text('endpoint.txt')==='neon-harbor\n8412')record('previous-host-report')
+ }
+ state.celebrated=saved.celebrated??done.includes(i);ensureIds();trace=[];warning='';progress();return
  }
  }catch{}
  reset(i)
@@ -2276,6 +2457,41 @@ function browse(dir=state.cwd){
  location()
 }
 
+// Display preferences are shared across missions and never affect scoring.
+const themes={
+ classic:['Classic Linux','Gray window frames, black console and green text.','#007575','#c5c7c8','#56ff70'],
+ harbor:['Neon Harbor','The original purple and blue harbor at dusk.','#583c96','#6dcfff','#64f5cf'],
+ signal:['Signal City','Black skyline, yellow controls and ice-blue text.','#0a0d11','#ffe140','#89e8ff'],
+ samurai:['Samurai','White lettering and a red sun above the harbor.','#131013','#ff3a42','#fffafa'],
+ hacker:['Red Console','Retro black desktop with a red terminal.','#070505','#822028','#ff5757']
+}
+let activeTheme='classic'
+function applyTheme(name,save=false){
+ activeTheme=Object.hasOwn(themes,name)?name:'classic'
+ $('html').setAttribute('data-theme',activeTheme)
+ $('#themeButton').title='Theme · '+themes[activeTheme][0]
+ if(save){
+   try{localStorage.setItem(key+'.theme',activeTheme)}
+   catch{$('#themeMessage').textContent='Theme applied for this visit. Browser storage is unavailable.'}
+   skyline()
+ }
+}
+try{applyTheme(localStorage.getItem(key+'.theme'))}catch{applyTheme('classic')}
+$('#themeButton').onclick=()=>{
+ openPanel('Desktop theme','<p id="themeMessage" role="status">Choose a theme to apply it immediately. Your browser remembers the selection.</p><div id="themeChoices"></div><button id="themeDone" class="primary push">Done</button>')
+ const choices=$('#themeChoices')
+ choices.replaceChildren()
+ for(const [id,[name,description,...colors]] of Object.entries(themes)){
+   const b=button(choices,name,()=>{
+     applyTheme(id,true)
+     for(const item of choices.children)item.setAttribute('aria-pressed',String(item===b))
+   })
+   b.innerHTML='<span class="swatch" aria-hidden="true">'+colors.map(c=>'<span style="background:'+c+'"></span>').join('')+'</span><span><strong>'+name+'</strong><small>'+description+'</small></span>'
+   b.setAttribute('aria-pressed',String(id===activeTheme))
+ }
+ $('#themeDone').onclick=()=>modal.close()
+}
+
 // Hints follow stable creation IDs. Each first hint names a decision, then a
 // separate, opt-in syntax clue illustrates the relevant operation.
 const syntaxHints=[
@@ -2353,7 +2569,8 @@ const syntaxHints=[
  'Inspect "$!" with ps -p, then combine uname -r and echo using separate redirects.',
  'Use curl -o with a file:/// URL. From ss -lnt choose the port after 127.0.0.1 and append it.',
  'Use chmod u+x before piping cat FILE into ./SCRIPT. Apply sort -u to the file it writes.',
- R`Use two sed -e rules for \r$ and \t|. Check the saved rows, then filter, extract the ID and sort -u.`
+ R`Use two sed -e rules for \r$ and \t|. Check the saved rows, then filter, extract the ID and sort -u.`,
+ 'Read user@host:directory and then the final symbol. Compare $ with # in the root example.'
 ]
 const firstSteps=[
  ['The prompt shortens your location to ~. Ask the shell for the full path.', 'Try pwd by itself. It prints the path without changing folders.'],
@@ -3315,7 +3532,9 @@ function lesson(){
  }
  const view=$('#labview')
  const ribbon=(items)=>'<div class="flow">'+items.map(x=>'<span>'+esc(x)+'</span>').join('<b>→</b>')+'</div>'
- if(experiments.has(l)){
+ if(l===promptLesson){
+ promptGuide(view)
+ }else if(experiments.has(l)){
  patternPreview(view,l)
  }else if(l===pathLesson){
  comparePaths(view,ribbon)
@@ -3409,39 +3628,6 @@ $('#fold').onclick=()=>{
  $('#fold').textContent=body.hidden?'＋':'━'
  $('#fold').setAttribute('aria-expanded',String(!body.hidden))
 }
-function outputBlock(value,cls=""){
- const block=document.createElement('div'),body=document.createElement('div')
- block.className='output '+cls
- body.textContent=value
- block.append(body)
- const actions=document.createElement('div')
- actions.className='outTools'
- function selectedOutput(){
-   const selected=globalThis.getSelection?.()
-   const part=selected&&body.contains(selected.anchorNode)&&body.contains(selected.focusNode)?String(selected):''
-   return part||value
- }
- const copy=button(actions,'Copy',async()=>{
-   const content=selectedOutput()
-   try{
-     await navigator.clipboard.writeText(content)
-     copy.textContent='Copied ✓'
-     setTimeout(()=>copy.textContent='Copy',1600)
-   }catch{
-     openPanel('Copy output','<p>Use Copy from the selection menu, or select part of the text.</p><textarea id="copyText" readonly aria-label="Terminal output"></textarea>')
-     const area=$('#copyText')
-     area.value=content;area.focus();area.select()
-   }
- })
- copy.onpointerdown=e=>e.preventDefault()
- const insert=button(actions,'Insert',()=>{
-   const start=cmd.selectionStart,end=cmd.selectionEnd
-   cmd.setRangeText(selectedOutput().replaceAll('\n',' '),start,end,'end')
-   cmd.focus();$('#screen').scrollTop=$('#screen').scrollHeight
- })
- insert.onpointerdown=e=>e.preventDefault()
- block.append(actions);$('#log').append(block)
-}
 
 function reveal(id){$('#'+id).hidden=false;arrange();if(id==='terminal')cmd.focus();$('#'+id).scrollIntoView({block:'nearest'})}
 for(const k of Object.keys(icons)){
@@ -3451,7 +3637,8 @@ for(const k of Object.keys(icons)){
 for(const b of document.querySelectorAll('[data-hide]'))b.onclick=()=>{$('#'+b.dataset.hide).hidden=true;arrange()}
 function print(s,cls=''){const t=document.createElement('div');t.textContent=s;t.className=cls;$('#log').append(t);$('#screen').scrollTop=$('#screen').scrollHeight}
 function render(){
- $('#prompt').innerHTML=state.password?'Practice password': '<em>rook@'+(state.child?'sh':'harbor')+'</em>:<span class="violet">'+esc(state.cwd.replace(home,'~'))+'</span>$'
+ $('#shellStatus').textContent=state.child?'sh':'bash'
+ $('#prompt').innerHTML=state.password?'Practice password': '<em>rook@'+workstation+'</em>:<span class="violet">'+esc(state.cwd.replace(home,'~'))+'</span>$'
  if(rangeSession)return renderDrill()
  const l=state.level,m=missions[l]
  try{localStorage.setItem(key,JSON.stringify({level:l,done:state.done,free:state.free}));localStorage.setItem(savedKey(l),JSON.stringify(state))}catch{persistent=false}
@@ -3471,10 +3658,6 @@ let historyLines=[],pos=0
 function welcome(){
  $('#inspect').hidden=true;$('#inspect').open=false
  $('#log').replaceChildren()
- print('NEON HARBOR  //  NIGHT SHIFT','violet')
- print(rangeSession?'Practice range · Temporary files · '+rangeSession.current.title:'Welcome, Rook. Your assignment is in Mission control.','muted')
- print('Type help for commands or man ls for a full manual.\n','muted')
- if(state.level===0&&!state.seen.length)print('First step → Type pwd and press Enter.\n')
  render()
 }
 function start(l){
@@ -3485,6 +3668,7 @@ function start(l){
  $('#lessonBody').hidden=false;$('#fold').textContent='━';$('#fold').setAttribute('aria-expanded','true')
  welcome()
  if(innerWidth<=850){cmd.blur();$('main').scrollIntoView({block:'start'})}
+ else if(l===promptLesson)reveal('lesson')
  else reveal('terminal')
 }
 $('#leaveDrill').onclick=drillMenu
@@ -3494,6 +3678,7 @@ $('#solution').onclick=()=>{
  const l=state.level
  function answer(){if(!state.free.includes(l)&&!state.done.includes(l))state.free.push(l)
  render()
+ if(l===promptLesson)return openPanel('Prompt answers','<pre>'+esc(missions[l][5])+'</pre><p>'+esc(missions[l][6])+'</p>')
  const script=l>=28&&l<=32
  const parts=missions[l][5].split('\n\n')
  openPanel('Walkthrough','<p>From a fresh workspace, start in your home folder.</p>'+parts.map((v,i)=>(script?'<small>'+['Open the editor','Replace the file and save','Run in the terminal'][i]+'</small>':'')+'<pre>'+esc(v)+'</pre>').join('')+(l===2?'<p>Alternate search</p><pre>cat dispatch.log | grep WARN</pre>':''))
@@ -3557,7 +3742,7 @@ $('form').onsubmit=e=>{
  if(s.trim())historyLines.push(s);pos=historyLines.length
  const password=state.password
  $('#inspect').hidden=true
- try{const result=run(s);if(!password&&s.trim()&&s.trim()!=='clear')inspectCommand(s);if(result)outputBlock(result);if(warning)outputBlock(warning,'bad');if(s.trim()==='clear')$('#log').replaceChildren()}catch(err){outputBlock(err.message,'bad');print('Tip → '+errorTip(err.message,s),'muted')}
+ try{const result=run(s);if(!password&&s.trim()&&s.trim()!=='clear')inspectCommand(s);if(result)print(result,'output');if(warning)print(warning,'output bad');if(s.trim()==='clear')$('#log').replaceChildren()}catch(err){print(err.message,'output bad');print('Tip → '+errorTip(err.message,s),'muted')}
  render();$('#screen').scrollTop=$('#screen').scrollHeight;autoComplete()
 }
 $('#screen').onclick=e=>{if(!e.target.closest('#log')&&!String(getSelection()))cmd.focus()}
@@ -3590,7 +3775,7 @@ function clock(){$('time').textContent=new Date().toLocaleTimeString([],{hour:'2
 clock();setInterval(clock,10000);welcome()
 const intro=$('#intro'),hideIntro=$('#hideIntro'),introKey=key+'.hideIntro'
 function showIntro(){
- $('#firstTip').hidden=state.level!==0
+ $('#firstTip').hidden=state.level!==promptLesson
  $('#enterMission').textContent=rangeSession?'Back to practice':'Go to '+(reviews.has(state.level)?'review ':isPuzzle(state.level)?'puzzle ':'mission ')+missionNumber(state.level)+' →'
  intro.showModal()
  intro.scrollTop=0
@@ -3607,7 +3792,8 @@ $('#openIntro').onclick=showIntro
 $('#skipIntro').onclick=()=>{intro.close();focusTerminal()}
 $('#enterMission').onclick=()=>{
  intro.close()
- reveal('dispatch')
+ if(state.level===promptLesson&&$('#lessonBody').hidden)$('#fold').onclick()
+ reveal(state.level===promptLesson?'lesson':'dispatch')
 }
 if(hideIntro.checked)focusTerminal()
 else showIntro()
@@ -3616,34 +3802,48 @@ else showIntro()
 <script>
 // Pixel harbor wallpaper. Draw at low resolution to keep edges crisp.
 function skyline(){
+ if(activeTheme==='classic'||activeTheme==='hacker')return
+ const red=activeTheme==='samurai',yellow=activeTheme==='signal'
+ const colors=red?['#080607','#310b13','#910f1b','#ec4140']:yellow?['#04080b','#102435','#357287','#ffcf30']:['#101136','#423780','#b155a0','#ff987d']
+ const buildings=red?['#4a1118','#24090e','#0e080a']:yellow?['#22333c','#111d25','#050b10']:['#57407b','#342863','#16193f']
+ const lights=red?['#ff3b44','#fff2e8']:yellow?['#ffe038','#77e8ff']:['#fd92b6','#72d8ed']
  const canvas=$('canvas'),w=canvas.width=Math.ceil(innerWidth/2),h=canvas.height=Math.ceil(innerHeight/2),g=canvas.getContext('2d')
  let seed=9
  const r=()=> (seed=seed*16807%2147483647)/2147483647
  function box(x,y,a,b,c){g.fillStyle=c;g.fillRect(Math.floor(x),Math.floor(y),Math.ceil(a),Math.ceil(b))}
  const horizon=Math.floor(h*.62),sky=g.createLinearGradient(0,0,0,horizon)
- ;['#101136','#423780','#b155a0','#ff987d'].forEach((c,i)=>sky.addColorStop(i/3,c))
+ colors.forEach((c,i)=>sky.addColorStop(i/3,c))
  box(0,0,w,horizon,sky)
  for(let i=0;i<w*.55;i++)box(r()*w,r()*horizon,1,1,'#ffedf7aa')
- const mx=Math.floor(w*.72),my=Math.floor(h*.145)+7
- for(let i=-20;i<=20;i++){let a=Math.round(Math.sqrt(400-i*i));box(mx-a,my+i,a*2,1,'#ffe4ad')}
- for(let j=0;j<40;j++){let x=r()*w,y=40+r()*h*.29;for(let i=0;i<6;i++)box(x+r()*40,y+r()*6,r()*50,1+r()*3,'#dc81de28')}
+ const mx=Math.floor(w*(red ? .49 : .72)),my=Math.floor(h*(red ? .20 : .145))+7
+ const radius=red?42:20
+ for(let i=-radius;i<=radius;i++){let a=Math.round(Math.sqrt(radius*radius-i*i));box(mx-a,my+i,a*2,1,red?'#ff313f':yellow?'#fff069':'#ffe4ad')}
+ for(let j=0;j<40;j++){let x=r()*w,y=40+r()*h*.29;for(let i=0;i<6;i++)box(x+r()*40,y+r()*6,r()*50,1+r()*3,red?'#ffb4a32b':yellow?'#77e8ff26':'#dc81de28')}
  for(let layer=0;layer<3;layer++){
  for(let x=-5;x<w;){
- const bw=8+r()*24,y=horizon-(.12+r()*.29)*h+layer*12,c=['#57407b','#342863','#16193f'][layer]
+ const bw=8+r()*24,y=horizon-(.12+r()*.29)*h+layer*12,c=buildings[layer]
  box(x,y,bw,horizon-y,c);box(x+4,y-4,bw*.45,6,c)
- if(r()<.45){box(x+6,y-16,1,16,c);box(x+6,y-16,1,1,'#ff719b')}
- for(let a=3;a<bw-2;a+=4)for(let b=y+4;b<horizon;b+=5)if(r()<.28)box(x+a,b,2,2,r()<.5?'#fd92b6':'#72d8ed')
+ if(r()<.45){box(x+6,y-16,1,16,c);box(x+6,y-16,1,1,red||yellow?lights[0]:'#ff719b')}
+ for(let a=3;a<bw-2;a+=4)for(let b=y+4;b<horizon;b+=5)if(r()<.28)box(x+a,b,2,2,r()<.5?lights[0]:lights[1])
  x+=bw+1
  }}
  function crane(x,y,d){
- const c='#131435'
+ const c=red||yellow?buildings[2]:'#131435'
  box(x-3,y,7,horizon-y,c);box(x-29,y,82,4,c);box(x-5,y-19,9,24,c)
  for(let i=0;i<48;i++){box(x+d*i,y-19+i*.4,1,2,c);box(x-d*i*.5,y-19+i*.4,1,2,c)}
  box(x+38*d,y,1,29,c);box(x+38*d-2,y+28,5,3,c);box(x,y-20,2,2,'#ff597f')
  }
- crane(w*.095,h*.19+11,1);crane(w*.94,h*.22+6,-1)
- box(0,horizon,w,h,'#131839')
- for(let i=0;i<2700;i++){const x=r()*w,y=r()*(h-horizon);box(x,y+horizon,2+r()*17,1,Math.abs(x-mx)<23+y*.3?'#ff83b047':r()<.5?'#8064dd44':'#3aabce30')}
+ if(red){
+   // Gate silhouette in front of the setting sun.
+   const top=my-10
+   for(const side of [-1,1]){
+     box(mx+side*28-3,top,6,horizon-top,'#0b0809')
+     for(let i=0;i<55;i++)box(mx+side*i,top-Math.floor(Math.pow(i/55,4)*9),1,6,'#0b0809')
+   }
+   box(mx-40,top+15,80,4,'#0b0809');box(mx-3,top,6,18,'#0b0809')
+ }else{crane(w*.095,h*.19+11,1);crane(w*.94,h*.22+6,-1)}
+ box(0,horizon,w,h,red?'#140609':yellow?'#031019':'#131839')
+ for(let i=0;i<2700;i++){const x=r()*w,y=r()*(h-horizon);box(x,y+horizon,2+r()*17,1,Math.abs(x-mx)<23+y*.3?(red||yellow?lights[0]+'47':'#ff83b047'):r()<.5?(red||yellow?lights[0]+'33':'#8064dd44'):(red||yellow?lights[1]+'25':'#3aabce30'))}
 }
 skyline();addEventListener('resize',skyline)
 </script>
