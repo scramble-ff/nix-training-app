@@ -140,6 +140,29 @@ dialog:has(#code){width:min(740px,96%)}
  #receipt{font-size:13px}
  #completion button{font-size:13px;padding:6px;min-height:42px}
 }
+#openIntro{color:var(--mint);font:13px var(--mono);padding:6px 9px}
+#intro{width:min(540px,94%);padding:0;background:#11162b}
+#intro .bar{position:sticky;top:0;height:auto;padding:6px 16px;background:#202640}
+#intro button{margin-block:0;min-height:44px}
+#intro article{padding:16px clamp(14px,4vw,24px)}
+#intro h2{margin-top:0}
+#intro dl{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:14px}
+#intro dt{display:flex;align-items:center;gap:8px;font-weight:600;align-self:start}
+#intro svg{color:var(--mint)}
+#intro dd{margin:0;color:#c4cbe2}
+#intro .tip{background:#0a2130;border-radius:8px;padding:12px;margin:16px 0 0}
+#intro footer{flex-wrap:wrap;justify-content:space-between;padding:10px 16px}
+#intro label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px;cursor:pointer}
+#hideIntro{min-width:18px;height:18px;margin:0;accent-color:var(--mint);outline:revert}
+@media(max-width:430px){
+ #intro dl{gap:10px}
+ #intro footer{justify-content:center;gap:0}
+ #enterMission{width:100%}
+ #intro .bar button{font-size:14px}
+ header{gap:5px;font-size:12px}
+ header strong{letter-spacing:1px}
+ #openIntro{padding:8px 6px}
+}
 </style>
 <canvas aria-hidden="true"></canvas>
 <aside id="completion" hidden aria-label="Mission result">
@@ -151,7 +174,7 @@ dialog:has(#code){width:min(740px,96%)}
  </div>
  <div id="recap" hidden></div>
 </aside>
-<header><svg viewBox="0 0 16 16" style="width:29px;height:29px"><path fill="#5ef5d3" d="M5 1h6v2h2v5h1v2h1v3h-3v2H4v-2H1v-3h1V8h1V3h2z"/><path fill="#101630" d="M5 3h6v2h1v7H4V5h1z"/><path fill="white" d="M5 5h2v2H5zm4 0h2v2H9zm-3 4h4v1h1v3H5v-3h1z"/><path fill="#ffc576" d="M7 7h2v1H7zm-4 7h4v2H3zm6 0h4v2H9z"/></svg><strong>BEGINNIX</strong><span> / Neon Harbor OS</span><em class="push" id="score"></em><span>• Simulator</span><time></time></header>
+<header><svg viewBox="0 0 16 16" style="width:29px;height:29px"><path fill="#5ef5d3" d="M5 1h6v2h2v5h1v2h1v3h-3v2H4v-2H1v-3h1V8h1V3h2z"/><path fill="#101630" d="M5 3h6v2h1v7H4V5h1z"/><path fill="white" d="M5 5h2v2H5zm4 0h2v2H9zm-3 4h4v1h1v3H5v-3h1z"/><path fill="#ffc576" d="M7 7h2v1H7zm-4 7h4v2H3zm6 0h4v2H9z"/></svg><strong>BEGINNIX</strong><span> / Neon Harbor OS</span><button id="openIntro" aria-haspopup="dialog">Intro</button><em class="push" id="score"></em><span>• Simulator</span><time></time></header>
 
 <main>
 <div id="desk"><section id="terminal"><div class="bar"><i data-icon="Terminal"></i>Terminal <span class="push"></span><button class="bare move" id="terminalUp" aria-label="Move terminal up">↑</button><button class="bare move" id="terminalDown" aria-label="Move terminal down">↓</button><button class="bare" data-hide="terminal" aria-label="Minimize terminal">━</button></div>
@@ -172,7 +195,23 @@ dialog:has(#code){width:min(740px,96%)}
 <footer><button id="hint">Hint</button><button id="solution" class="bare">Solution</button><button class="primary push" id="submit">Check work</button></footer></section>
 </main>
 <nav aria-label="Dock"></nav>
-<dialog><button class="bare" style="float:right" aria-label="Close" onclick="this.parentElement.close()">✕</button><div id="content"></div></dialog>
+<dialog id="panel"><button class="bare" style="float:right" aria-label="Close" onclick="this.parentElement.close()">✕</button><div id="content"></div></dialog>
+<dialog id="intro" aria-labelledby="introTitle">
+ <div class="bar"><span class="label">NIGHT SHIFT</span><button class="push" id="skipIntro" autofocus>Skip intro</button></div>
+ <article>
+  <h2 id="introTitle">Welcome to Neon Harbor, Rook!</h2>
+  <p>Learn Linux from your first command or refresh your skills with dispatch puzzles. You’ll find files, search logs and write scripts in a simulator. Your own files stay safe.</p>
+  <dl>
+   <dt><i data-icon="Terminal"></i>Terminal</dt><dd>Type a command and press Enter or tap Run.</dd>
+   <dt><i data-icon="Missions"></i>Missions</dt><dd>Choose a lesson or puzzle on the map.</dd>
+   <dt><i data-icon="Files"></i>Files</dt><dd>Preview files and folders without changing them.</dd>
+   <dt><i data-icon="Guide"></i>Guide</dt><dd>Look up commands and examples.</dd>
+   <dt><i data-icon="Manuals"></i>Manuals</dt><dd>Search full Linux references, including options beyond the simulator.</dd>
+  </dl>
+  <p class="tip">Check your goals in <em>Mission control</em>. Guided lessons include a step-by-step <em>Field Guide</em>. <span id="firstTip">In Mission 01, try <code>pwd</code> to see which folder you’re in.</span></p>
+ </article>
+ <footer><label><input type="checkbox" id="hideIntro">Don’t show again</label><button class="primary" id="enterMission"></button></footer>
+</dialog>
 <script>
 // The simulator uses this fictional filesystem.
 const home='/home/rook', initial={
@@ -1539,7 +1578,7 @@ function scriptOK(i){
 
 </script>
 <script>
-const $=s=>document.querySelector(s), key='beginnix.harbor.1',modal=$('dialog'),cmd=$('#cmd')
+const $=s=>document.querySelector(s), key='beginnix.harbor.1',modal=$('#panel'),cmd=$('#cmd')
 let persistent=true
 const savedKey=i=>key+'.mission.'+i
 function restore(i){
@@ -2118,7 +2157,29 @@ cmd.onkeydown=e=>{
 }
 function clock(){$('time').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
 clock();setInterval(clock,10000);welcome()
-if(innerWidth>850&&!globalThis.matchMedia?.('(pointer:coarse)').matches)cmd.focus()
+const intro=$('#intro'),hideIntro=$('#hideIntro'),introKey=key+'.hideIntro'
+function showIntro(){
+ $('#firstTip').hidden=state.level!==0
+ $('#enterMission').textContent='Go to '+(isPuzzle(state.level)?'puzzle ':'mission ')+missionNumber(state.level)+' →'
+ intro.showModal()
+ intro.scrollTop=0
+}
+function focusTerminal(){
+ if(innerWidth>850&&!globalThis.matchMedia?.('(pointer:coarse)').matches&&!$('#terminal').hidden)cmd.focus()
+}
+try{hideIntro.checked=localStorage.getItem(introKey)==='1'}catch{}
+hideIntro.onchange=()=>{
+ try{localStorage.setItem(introKey,hideIntro.checked?'1':'0')}
+ catch{hideIntro.checked=false;hideIntro.parentElement.textContent='Preference storage unavailable'}
+}
+$('#openIntro').onclick=showIntro
+$('#skipIntro').onclick=()=>{intro.close();focusTerminal()}
+$('#enterMission').onclick=()=>{
+ intro.close()
+ reveal('dispatch')
+}
+if(hideIntro.checked)focusTerminal()
+else showIntro()
 
 </script>
 <script>
