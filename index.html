@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Beginnix • Neon Harbor OS</title>
+<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20fill%3D%22%235ef5d3%22%20d%3D%22M5%201h6v2h2v5h1v2h1v3h-3v2H4v-2H1v-3h1V8h1V3h2z%22%2F%3E%3Cpath%20fill%3D%22%23101630%22%20d%3D%22M5%203h6v2h1v7H4V5h1z%22%2F%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M5%205h2v2H5zm4%200h2v2H9zm-3%204h4v1h1v3H5v-3h1z%22%2F%3E%3Cpath%20fill%3D%22%23ffc576%22%20d%3D%22M7%207h2v1H7zm-4%207h4v2H3zm6%200h4v2H9z%22%2F%3E%3C%2Fsvg%3E">
 <style>
 *{box-sizing:border-box}body{margin:0;color:#eef1ff;background:#101329;font:15px/1.55 system-ui,sans-serif;--mint:#64f5cf;--dim:#abb3d0;--mono:ui-monospace,"DejaVu Sans Mono",monospace}
 canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}
@@ -180,6 +181,19 @@ dialog:has(#code){width:min(740px,96%)}
 #answers .right:disabled{opacity:1}
 #rangeLink{width:100%;color:var(--mint)}
 @media(max-width:480px){nav{display:grid;grid-template-columns:repeat(3,1fr);width:94%}#rangeTopics button{font-size:13px;padding:6px;gap:4px;overflow-wrap:anywhere}dialog:has(#rangeTopics){padding:16px}}
+#drillTools{padding:8px 16px}
+#practiceButtons{justify-content:space-between;position:sticky;bottom:0;background:#11162b;padding:6px 0}
+#practiceButtons button{margin:0;flex:auto}
+header svg{width:29px;height:29px}
+#focusDrills{gap:6px}
+#focusDrills button{flex:auto;min-height:44px;color:var(--mint);background:#113b40;border-color:#35786e;margin:0}
+#focusDrills button:hover{background:#1d5256}
+#practicePreview{margin-top:14px}
+#previewLabel{cursor:pointer;color:var(--mint);padding:6px 0}
+#previewNote{font-size:14px;margin:4px 0 10px}
+#trialPattern{width:100%;border:1px solid #70609b;border-radius:6px;padding:8px;font:16px var(--mono)}
+#trialPattern:focus{outline:2px solid var(--mint)}
+#previewRows{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 var(--mono);background:#080e23;border-radius:8px;padding:10px}
 </style>
 <canvas aria-hidden="true"></canvas>
 <aside id="completion" hidden aria-label="Mission result">
@@ -191,7 +205,8 @@ dialog:has(#code){width:min(740px,96%)}
  </div>
  <div id="recap" hidden></div>
 </aside>
-<header><svg viewBox="0 0 16 16" style="width:29px;height:29px"><path fill="#5ef5d3" d="M5 1h6v2h2v5h1v2h1v3h-3v2H4v-2H1v-3h1V8h1V3h2z"/><path fill="#101630" d="M5 3h6v2h1v7H4V5h1z"/><path fill="white" d="M5 5h2v2H5zm4 0h2v2H9zm-3 4h4v1h1v3H5v-3h1z"/><path fill="#ffc576" d="M7 7h2v1H7zm-4 7h4v2H3zm6 0h4v2H9z"/></svg><strong>BEGINNIX</strong><span> / Neon Harbor OS</span><button id="openIntro" aria-haspopup="dialog">Intro</button><em class="push" id="score"></em><span>• Simulator</span><time></time></header>
+<header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="#5ef5d3" d="M5 1h6v2h2v5h1v2h1v3h-3v2H4v-2H1v-3h1V8h1V3h2z"/><path fill="#101630" d="M5 3h6v2h1v7H4V5h1z"/><path fill="white" d="M5 5h2v2H5zm4 0h2v2H9zm-3 4h4v1h1v3H5v-3h1z"/><path fill="#ffc576" d="M7 7h2v1H7zm-4 7h4v2H3zm6 0h4v2H9z"/></svg>
+<strong>BEGINNIX</strong><span> / Neon Harbor OS</span><button id="openIntro" aria-haspopup="dialog">Intro</button><em class="push" id="score"></em><span>• Simulator</span><time></time></header>
 
 <main>
 <div id="desk"><section id="terminal"><div class="bar"><i data-icon="Terminal"></i>Terminal <span class="push"></span><button class="bare move" id="terminalUp" aria-label="Move terminal up">↑</button><button class="bare move" id="terminalDown" aria-label="Move terminal down">↓</button><button class="bare" data-hide="terminal" aria-label="Minimize terminal">━</button></div>
@@ -210,10 +225,18 @@ dialog:has(#code){width:min(740px,96%)}
 </details>
 <div class="row status"><em>● Connected</em> simulated shell <span class="push">Tab · complete</span></div></section>
 <section id="lesson" aria-label="Illustrated lesson"><div class="bar"><i data-icon="Guide"></i>Field Guide<span class="push"></span><button class="bare move" id="lessonUp" aria-label="Move field guide up">↑</button><button class="bare move" id="lessonDown" aria-label="Move field guide down">↓</button><button id="fold" class="bare" aria-expanded="true" aria-controls="lessonBody" aria-label="Toggle field guide">━</button></div><div id="lessonBody"></div></section></div>
-<section id="dispatch"><div class="bar"><i data-icon="Missions"></i>Mission control<button class="bare push" id="map">Map</button><button class="bare move" id="dispatchUp" aria-label="Move mission control up">↑</button><button class="bare move" id="dispatchDown" aria-label="Move mission control down">↓</button><button class="bare" data-hide="dispatch" aria-label="Minimize mission control">━</button></div>
+<section id="dispatch"><div class="bar"><i data-icon="Missions"></i><span id="controlTitle">Mission control</span><button class="bare push" id="map">Map</button><button class="bare move" id="dispatchUp" aria-label="Move mission control up">↑</button><button class="bare move" id="dispatchDown" aria-label="Move mission control down">↓</button><button class="bare" data-hide="dispatch" aria-label="Minimize mission control">━</button></div>
 <article><div class="row label"><span id="num"></span><span class="push violet" id="reward"></span></div>
-<div id="sectionName"></div><h1 id="title"></h1><p id="brief"></p><h3>Objectives</h3><div id="goals"></div><h3>Command guide</h3><div class="chips" id="chips"></div></article>
+<div id="sectionName"></div><h1 id="title"></h1><p id="brief"></p><h3>Objectives</h3><div id="goals"></div><h3>Command guide</h3><div class="chips" id="chips"></div>
+<details hidden id="practicePreview">
+ <summary id="previewLabel"></summary>
+ <p id="previewNote"></p>
+ <input id="trialPattern" aria-labelledby="previewLabel" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off">
+ <div class="chips parts" id="trialFields"></div>
+ <pre id="previewRows" aria-live="polite"></pre>
+</details></article>
 <div id="notice" role="status"></div>
+<div id="drillTools" class="row tools" hidden><button id="resetDrill">Reset drill</button><button id="skipDrill">Skip</button><button id="leaveDrill" class="bare push">End practice</button></div>
 <footer><button id="hint">Hint</button><button id="solution" class="bare">Solution</button><button class="primary push" id="submit">Check work</button></footer></section>
 </main>
 <nav aria-label="Dock"></nav>
@@ -228,7 +251,7 @@ dialog:has(#code){width:min(740px,96%)}
    <dt><i data-icon="Missions"></i>Missions</dt><dd>Choose a lesson or puzzle on the map.</dd>
    <dt><i data-icon="Files"></i>Files</dt><dd>Preview files and folders without changing them.</dd>
    <dt><i data-icon="Guide"></i>Guide</dt><dd>Look up commands and examples.</dd>
-   <dt><i data-icon="Practice"></i>Practice</dt><dd>Pick topics for a quick random quiz with no XP at stake.</dd>
+   <dt><i data-icon="Practice"></i>Practice</dt><dd>Choose topics for terminal drills or quizzes without risking XP.</dd>
    <dt><i data-icon="Manuals"></i>Manuals</dt><dd>Search full Linux references, including options beyond the simulator.</dd>
   </dl>
   <p class="tip">Check your goals in <em>Mission control</em>. Guided lessons include a step-by-step <em>Field Guide</em>. <span id="firstTip">In Mission 01, try <code>pwd</code> to see which folder you’re in.</span></p>
@@ -645,6 +668,7 @@ const entries={
    ['grep -x READY states.txt','Match the entire line.'],
    ["grep -E '^(ON|OFF)$' states.txt",'Use extended regular expressions.'],
    ['grep -r Pier docks','Search files inside nested directories.'],
+   ["grep -rlFx 'OPEN' docks",'List files containing a complete literal line anywhere under docks.'],
    ['grep -rl Pier docks','List only names of matching files.']],
  clear:['Clear the visible terminal output. Your files and mission progress stay intact.',
    ['clear','Start with a clean display. Ctrl+L works too.']],
@@ -689,6 +713,9 @@ const entries={
    ["find docks -type f -name '*.txt'",'Select regular files by name.'],
    ["find docks -type d -iname 'PIER*'",'Match directory names without case sensitivity.'],
    ['find . -maxdepth 1 -type f','Stay in the current folder.'],
+   ["find docks -mindepth 2 -maxdepth 2 -type f",'Find regular files exactly two levels down.'],
+   ["find docks -type f -path '*/pier-07/*.txt'",'Compare the entire path against a quoted glob.'],
+   ["find docks -type f | grep -E '/pier-[0-9]{2}/'",'Apply a regular expression to the resulting paths.'],
    ['find . -type l','Find symbolic links.']],
  gzip:['Read the contents of a simulated gzip parcel while keeping its original file.',
    ['gzip -dc parcel.gz','Decompress to the screen.'],
@@ -742,6 +769,9 @@ const entries={
  tail:['Read the last lines of a file or stream.', ['tail inbox/dispatch.log','Show the last ten lines.'],['tail -n 5 inbox/dispatch.log','Keep the final five.']],
  head:['Read the first lines of a file or stream.', ['head inbox/dispatch.log','Show the first ten lines.'],['head -n 3 inbox/dispatch.log','Preview three lines.']],
  cut:['Choose a field using a delimiter and a field number starting at one.',
+   ["cut -d '|' -f 1,3 ledger.txt",'Keep separate columns in their original order.'],
+   ["cut -d '|' -f 2-3 ledger.txt",'Select a consecutive range, including both ends.'],
+   ["cut -s -d '|' -f 2- ledger.txt",'Skip lines without delimiters and keep field two onward.'],
    ["cut -d '|' -f 2 ledger.txt",'Extract column two.'],["cut -d '|' -f 2 ledger.txt | sort -u",'List distinct values from that column.']],
  sort:['Order lines from a file or a pipe.', ['sort list.txt','Sort as text.'],['sort -n counts.txt','Sort numerically.'],['sort -u list.txt','Keep distinct lines in order.']],
  wc:['Count lines from a file or a stream.', ['wc -l list.txt','Show the count and filename.'],['cat list.txt | wc -l','Show just the count.']],
@@ -751,6 +781,8 @@ const entries={
  awk:['Process delimited rows using field numbers, conditions or a program file.',
    [`awk -F '|' '{ print $2 }' ledger.txt`,'Print the second field.'],
    [`awk -F '|' '$2 == "EAST" { print $1 }' ledger.txt`,'Print field one on matching rows.'],
+   [`awk -F '|' '$2 ~ /^(B|C)$/ { print $3 ":" $1 }' ledger.txt`,'Match a field with an extended pattern and rearrange the output.'],
+   [`awk -F '|' '$2 !~ /TEST$/ { print $1 }' ledger.txt`,'Exclude rows whose second field ends in TEST.'],
    ["awk -F '|' -f report.awk ledger.txt",'Read the program from a file.']],
  comm:['Compare two sorted lists, suppressing the numbered columns you do not need.',
    ['comm -12 a.txt b.txt','Keep lines shared by both sorted files.'],['comm -23 a.txt b.txt','Keep lines unique to the first file.'],['comm -13 a.txt b.txt','Keep lines unique to the second file.']],
@@ -1046,13 +1078,13 @@ const mode=n=>state.modes[abs(n)]||'644'
 const inode=n=>state.ids[abs(n)]||abs(n)
 const error=m=>{throw Error(m)}
 function record(k){if(!state.events.includes(k))state.events.push(k)}
-function progress(){state.seen=[];checks[state.level].forEach((test,i)=>{if(test())state.seen.push(i)})}
-function reset(l){
+function progress(){state.seen=[];(state.level===-1?Object.values(rangeSession.current.goals):checks[state.level]).forEach((test,i)=>{if(test())state.seen.push(i)})}
+function reset(l,setup=fixtures[l]){
  files=JSON.parse(JSON.stringify(initial))
  Object.assign(state,{level:l,celebrated:false,cwd:home,seen:[],events:[],modes:{},links:{},ids:{},counter:200,child:false,pid:0,until:0,vars:{},gateRoutes:null,password:false,step:0,files})
  warning='';trace=[]
  files['/etc'].push('os-release');files['/etc/os-release']='NAME="Neon Harbor"\nVERSION_ID=1'
- fixtures[l]();ensureIds();progress()
+ setup();ensureIds();progress()
 }
 function ensureIds(){
  for(const p of Object.keys(files))if(!state.ids[p])state.ids[p]=++state.counter
@@ -1400,7 +1432,7 @@ function execute(c,a,input,stream,piped){
  if(c==='exit'){state.child=false;return 'Back in bash'}
  if(c==='sleep'){
  if(last!=='&'||!/^\d+$/.test(first))error('Try sleep 120 &')
- state.pid=(state.pid||400)+1;state.until=Date.now()+Number(first)*1000;return '[1] '+state.pid
+ state.seconds=Number(first);state.pid=(state.pid||400)+1;state.until=Date.now()+Number(first)*1000;return '[1] '+state.pid
  }
  if(c==='ps'){
  const shell=state.child?'302':'301',pid=opt('-p')?a[a.indexOf('-p')+1]:null
@@ -1434,9 +1466,28 @@ function execute(c,a,input,stream,piped){
  }
  if(c==='wc')return String(linesOf(source(a.filter(n=>n!=='-l'))).length)+(last&&last!=='-l'?' '+last:'')
  if(c==='cut'){
- const d=a.indexOf('-d'),f=a.indexOf('-f')
- if(d<0||f<0)error(guide.cut)
- return linesOf(source(a.filter((_,i)=>![d,d+1,f,f+1].includes(i)))).map(x=>x.split(a[d+1])[Number(a[f+1])-1]||'').join('\n')
+   let delimiter='\t',fields,skip=false
+   const names=[]
+   for(let i=0;i<a.length;i++){
+     const flag=a[i].slice(0,2)
+     if(flag==='-d'||flag==='-f'){
+       const arg=a[i].slice(2)||a[++i]
+       if(flag==='-d')delimiter=arg
+       else fields=arg
+     }else if(a[i]==='-s')skip=true
+     else if(a[i].startsWith('-'))error(guide.cut)
+     else names.push(a[i])
+   }
+   if(delimiter?.length!==1||!fields)error('Use one delimiter character and give -f a field list.')
+   const ranges=fields.split(',').map(item=>{
+     const m=item.match(/^(\d+)(?:-(\d*))?$/)
+     if(!m||+m[1]<1||m[2]&&+m[2]<+m[1])error('Count fields from 1. Try -f 2,4 or -f 2-4.')
+     return [+m[1],m[2]===''?Infinity:+(m[2]??m[1])]
+   })
+   return linesOf(source(names)).flatMap(row=>{
+     if(!row.includes(delimiter))return skip?[]:[row]
+     return [row.split(delimiter).filter((_,i)=>ranges.some(([lo,hi])=>lo<=i+1&&i+1<=hi)).join(delimiter)]
+   }).join('\n')
  }
  if(c==='comm'){
  const [x,y]=a.slice(-2).map(n=>linesOf(read(p(n))))
@@ -1559,25 +1610,31 @@ function findFiles(args){
  const root=args.length&&!args[0].startsWith('-')?args.shift():'.'
  const dir=path(root)
  if(files[dir]===undefined)error('No such directory: '+root)
- let type,pattern,ignore=false,depth=Infinity
+ let type,depth=Infinity,min=0
+ const patterns=[]
  while(args.length){
    const flag=args.shift(),value=args.shift()
    if(!value)error('Supply a value for '+flag)
    if(flag==='-type'&&['d','f','l'].includes(value))type=value
-   else if(['-name','-iname'].includes(flag)){pattern=value;ignore=flag==='-iname'}
+   else if(['-name','-iname','-path','-ipath'].includes(flag))patterns.push([flag,value])
+   else if(flag==='-mindepth'&&/^\d+$/.test(value))min=Number(value)
    else if(flag==='-maxdepth'&&/^\d+$/.test(value))depth=Number(value)
    else error(guide.find)
  }
  const prefix=dir==='/'?'/':dir+'/'
  const list=[dir,...Object.keys(files).filter(k=>k.startsWith(prefix)&&k!==dir).sort()]
+ const display=k=>k===dir?root:root.replace(/\/$/,'')+'/'+k.slice(prefix.length)
  const matches=list.filter(k=>{
    const distance=k===dir?0:k.slice(prefix.length).split('/').length
    const kind=state.links[k]?'l':Array.isArray(files[k])?'d':'f'
-   if(distance>depth||type&&kind!==type)return false
-   return !pattern||(ignore?matchStar(pattern.toLowerCase(),base(k).toLowerCase()):matchStar(pattern,base(k)))
+   if(distance<min||distance>depth||type&&kind!==type)return false
+   return patterns.every(([flag,pattern])=>{
+     const name=flag.endsWith('path')?display(k):base(k)
+     return flag.startsWith('-i')?matchStar(pattern.toLowerCase(),name.toLowerCase()):matchStar(pattern,name)
+   })
  })
  if(matches.filter(k=>k.endsWith('.log')).length===10)record('found')
- return matches.map(k=>k===dir?root:root.replace(/\/$/,'')+'/'+k.slice(prefix.length)).join('\n')
+ return matches.map(display).join('\n')
 }
 
 // Shared by ls, stat and the TUGO inspector. The virtual volume uses 4 KiB blocks.
@@ -1704,18 +1761,26 @@ function bashLesson(body,args,input){
  }else output=block(lines)
  return {value:output.join('\n'),dest}
 }
-function awkLesson(body,data){
+function awkLesson(body,data,separator='|'){
  const code=body.replace(/\s+/g,' ').trim()
  const field=(s,row)=>s.startsWith('$')?row[Number(s.slice(1))-1]:s.replaceAll('"','')
- const cond=(s,row)=>!s||s.split(/\s*&&\s*/).every(t=>{
- const m=t.trim().match(/^(\$\d+)\s*(==|>=|<)\s*("[^"]*")$/)
- if(!m)error('Check field tests. Use double quotes around text.')
- const a=field(m[1],row),b=field(m[3],row)
- return m[2]==='=='?a===b:m[2]==='>='?a>=b:a<b
- })
- const m=code.match(/^(.*?)\{\s*(.*?)\s*\}\s*(.*)$/)
+ // Find the action outside regex literals, including counted repetitions.
+ const m=code.match(/^((?:[^\/{]|\/[^\/]*\/)*)\{\s*(.*?)\s*\}\s*(.*)$/)
  if(!m)error('Enclose the awk action in braces.')
- const list=data.split('\n').map(x=>x.split('|')).filter(row=>cond(m[1].trim(),row))
+ const tests=m[1].trim()?m[1].trim().split(/\s*&&\s*/).map(t=>{
+   const pattern=t.match(/^(\$\d+)\s*(!?~)\s*\/(.*)\/$/)
+   if(pattern){
+     const matches=lineMatcher(pattern[3],'E')
+     return row=>matches(field(pattern[1],row)??'')===(pattern[2]==='~')
+   }
+   const test=t.match(/^(\$\d+)\s*(==|>=|<)\s*("[^"]*")$/)
+   if(!test)error('Use double quotes for text or match a field with $2 ~ /pattern/.')
+   return row=>{
+     const a=field(test[1],row),b=field(test[3],row)
+     return test[2]==='=='?a===b:test[2]==='>='?a>=b:a<b
+   }
+ }):[]
+ const list=(data===''?[]:data.split('\n')).map(x=>x.split(separator)).filter(row=>tests.every(test=>test(row)))
  const show=(expression,row)=>expression.match(/\$\d+|"[^"]*"/g)?.map(x=>field(x,row)).join('')||''
  if(m[2].startsWith('print '))return list.map(row=>show(m[2],row)).join('\n')
  const assignment=m[2].match(/^(\w+)\[(\$\d+)\]\s*=\s*(\$\d+);?$/)
@@ -1740,10 +1805,14 @@ function awkLesson(body,data){
 function program(c,args,input){
  let file,output
  if(c==='awk'){
- if(args.shift()!=='-F'||args.shift()!=='|')error(guide.awk)
+ const flag=args.shift()
+ if(!flag?.startsWith('-F'))error(guide.awk)
+ const separator=flag.slice(2)||args.shift()
+ if(!['|',',',':',';'].includes(separator))error('Choose a bar, comma, colon or semicolon after -F.')
  if(args[0]==='-f'){args.shift();file=path(args.shift())}
  const code=file?read(file):args.shift()
- output=awkLesson(code,args.length?args.map(x=>read(path(x))).join('\n'):input||'')
+ if(!code)error(guide.awk)
+ output=awkLesson(code,args.length?args.map(x=>read(path(x))).join('\n'):input||'',separator)
  }else{
  file=path(c==='bash'?args.shift():c)
  if(c!=='bash')requireExec(file)
@@ -2011,7 +2080,7 @@ const options={
  grep:{i:'Ignore uppercase and lowercase differences.',v:'Keep nonmatching lines.',E:'Use extended regular expressions.',F:'Treat the pattern as literal text.',x:'Match the entire line.',n:'Show original line numbers.',c:'Count matching lines.',r:'Search directories recursively.',l:'List matching filenames.'},
  ls:{a:'Include hidden names.',l:'Show a long listing.',i:'Show inode numbers.',d:'Inspect the directory itself.'},
  sort:{n:'Compare numeric values.',u:'Keep one of each distinct value.'},cat:{A:'Show invisible characters.'},
- cut:{d:'The next argument separates fields.',f:'Choose a field by number, starting at 1.'},
+ cut:{s:'Skip lines without the delimiter.',d:'The next argument separates fields.',f:'Choose a field by number, starting at 1.'},
  head:{n:'Keep this many lines from the start.'},tail:{n:'Keep this many lines from the end.'},
  awk:{F:'Choose a field separator.',f:'Read the program from a file.'},wc:{l:'Count lines.'},uniq:{d:'Keep only adjacent repeated groups.'},
  gzip:{d:'Decompress.',c:'Write to standard output.'},ln:{s:'Create a symbolic link.'},mkdir:{p:'Create missing parent folders.'},
@@ -2032,7 +2101,7 @@ function explainParts(line){
    }else if(target){meaning='Destination file. The redirect will '+target+' its contents.';target=''}
    else if(token==='2'&&tokens[i+1]==='>'&&line.includes('2>'))meaning='The 2 next to > selects standard error.'
    else if(command==='find'&&token.startsWith('-')){
-     meaning=({'-name':'Match the final name with a quoted pattern.', '-iname':'Match a name regardless of case.', '-type':'Limit matches to the following kind of entry.', '-maxdepth':'Limit the depth below the starting path.'})[token]||'A search test.'
+     meaning=({'-name':'Match the final name with a quoted pattern.', '-iname':'Match a name regardless of case.', '-type':'Limit matches to the following kind of entry.', '-mindepth':'Skip entries shallower than this depth.', '-path':'Match a glob against the full path.', '-ipath':'Match a full path ignoring case.', '-maxdepth':'Limit the depth below the starting path.'})[token]||'A search test.'
    }
    else if(token.startsWith('-')){
      const meanings=[...token.slice(1)].map(k=>options[command]?.[k])
@@ -2040,7 +2109,7 @@ function explainParts(line){
    }else{
      position++
      if(['-d','-F'].includes(previous)&&['cut','awk'].includes(command))meaning='Field separator. Quotes keep a bar from starting a pipe.'
-     else if(previous==='-f'&&command==='cut')meaning='Field number, counting from 1.'
+     else if(previous==='-f'&&command==='cut')meaning='Select fields starting from 1. Commas separate choices and a hyphen gives an inclusive range.'
      else if(previous==='-n'&&['head','tail'].includes(command))meaning='Number of lines to keep.'
      else if(command==='grep'&&position===1)meaning='Search pattern. Quotes protect spaces and punctuation from the shell.'
      else if(command==='find')meaning=position===1?'Starting path for the search.':'Value for the preceding search test.'
@@ -2177,15 +2246,13 @@ const extraPractice=[
  ],[
  ['READY, count 10\nstatus == READY and count >= 10','Does the condition pass?','Yes','No','The comparison includes the boundary value.'],
  ['A|WAIT → B|HOLD → A|CLEAR','What is the final status of A?','CLEAR','WAIT','A new value replaces the previous one for the same key.']
- ],[
- ['SOUTH|X1\nSOUTHERN|X2','Which pattern selects the whole first field SOUTH in basic grep?','^SOUTH|','^SOUTH','The literal separator excludes SOUTHERN.'],
- ['K|HOLD → K|CLEAR → J|HOLD','Which ID is still on hold?','J','K','The final record for K cancels its earlier hold.'],
- ['08:59 and 09:00\nWindow ends before 09:00','Which timestamp qualifies?','08:59','09:00','An exclusive end omits the boundary itself.'],
- ['cat -A shows A^I|East Pier^M$','Which character is immediately before the bar?','Tab','Carriage return','^I marks a tab. The carriage return appears at the end.'],
- ['NIGHT|PENDING|R1\nDAY|APPROVED|R2','How many are both NIGHT and APPROVED?','0','1','The two tests must be true on the same record.']
  ]
 ]
-const rangeTopics=sections.map(([label,ids],i)=>[label,[...ids.map(id=>predictions[id]).filter(Boolean),...extraPractice[i]]])
+// Only sections with guided concepts participate in either practice mode.
+const rangeTopics=sections
+ .map(([label,ids])=>[label,ids.filter(id=>lessons[id].length).map(id=>predictions[id])])
+ .filter(([,cards])=>cards.length)
+ .map(([label,cards],i)=>[label,[...cards,...extraPractice[i]]])
 const selectedTopics=new Set()
 function shuffled(items){
  const a=items.slice()
@@ -2195,12 +2262,519 @@ function shuffled(items){
  }
  return a
 }
+// Each generator returns a self-contained exercise. Random choices are made
+// before setup so a reset or a retry reproduces the same challenge.
+const pick=items=>items[Math.floor(Math.random()*items.length)]
+const randomInt=(min,max)=>min+Math.floor(Math.random()*(max-min+1))
+function drill(title,task,tools,hint,syntax,solution,setup,goals){
+ return {title,task,tools:tools.split(' '),hint,syntax,solution,setup,goals}
+}
+function report(title,task,tools,hint,syntax,solution,inputs,output,expected,extra={}){
+ const exercise=drill(title,task,tools,hint,syntax,solution,()=>{
+   for(const [name,data] of Object.entries(inputs))put(name,data)
+ },{['Write '+output]:eq(output,expected),'Preserve the source files':()=>Object.entries(inputs).every(([n,v])=>text(n)===v),...extra})
+ exercise.feedback=()=>{
+   const actual=text(output)
+   if(actual===expected)return ''
+   if(actual===undefined)return 'Check pwd and the destination after >. Save '+output+' in your home folder.'
+   if(Array.isArray(actual))return 'The destination is a directory. Choose a file instead.'
+   const got=actual===''?[]:actual.split('\n'),wanted=expected.split('\n')
+   if(got.length!==wanted.length)return 'Found '+got.length+(got.length===1?' line in ':' lines in ')+output+'. Expected '+wanted.length+'. Inspect the pipeline before redirecting.'
+   const first=got.findIndex((line,i)=>line!==wanted[i])
+   return 'Line '+(first+1)+' in '+output+' differs. Check order, spacing and capitalization.'
+ }
+ return exercise
+}
+// The expected results come from the generated records, independently of
+// the shell command in the walkthrough. Keep randomness outside setup().
+function syntaxDrill(topic,variant,{n,zone,file,result,size,data,group,take,filter}){
+ const word=pick(['LOAD','SCAN','WEIGH']),prefix=pick(['BX','PK','CT'])
+ const other=pick(['HOLD','WAIT','STOP'])
+ if(topic===2){
+   const [a,b,c]=shuffled(['A','B','D','F','K'])
+   const width=randomInt(2,4)
+   // Generate both positive and near-miss examples for every rule.
+   function regex(title,task,hint,syntax,pattern,examples){
+     const samples=shuffled(lines(size,i=>{
+       const choices=examples(i)
+       return choices[i%choices.length]
+     }))
+     return filter(title,task+' Match complete lines, preserving input order.','grep head',hint,syntax,
+       "grep -E '"+pattern+"' "+file,samples.map(x=>x[0]),samples.filter(x=>x[1]).map(x=>x[0]))
+   }
+   switch(variant){
+   case 2:return regex('Choose a route prefix','Accept '+a+' or '+b+' followed by a hyphen and exactly two digits.',
+     'Only the first character varies between two letters.','A set like [XZ] consumes one character. Use ^ and $ for the boundaries.',
+     '^['+a+b+']-[0-9]{2}$',i=>[[a+'-'+pad(i),true],[b+'-'+pad(i),true],[c+'-'+pad(i)],[a+b+'-'+pad(i)],[a+'-'+pad(i)+'0']])
+   case 3:return regex('Allow an optional suffix','Keep '+prefix+' followed by two digits and optionally a single uppercase '+a+'.',
+     'Apply the optional marker to the suffix only.','With grep -E, X? means zero or one X. Compare that with X*.',
+     '^'+prefix+'[0-9]{2}'+a+'?$',i=>{
+       const key=prefix+pad(i)
+       return [[key,true],[key+a,true],[key+a+a],[key+b],['X'+key]]
+     })
+   case 4:return regex('Bound the digit count','Keep '+prefix+'- followed by '+width+' to '+(width+2)+' digits inclusive.',
+     'Allow the endpoints too. Test one label just outside each limit.','With grep -E, [0-9]{1,3} accepts one, two or three digits.',
+     '^'+prefix+'-[0-9]{'+width+','+(width+2)+'}$',i=>[-1,0,1,2,3].map(k=>[prefix+'-'+String(i%10).repeat(width+k),k>=0&&k<=2]))
+   case 5:return regex('Group the alternatives','Keep '+word+' or '+other+' followed by a literal dot and two digits.',
+     'Both branches must obey the same boundaries and suffix.','Group alternatives with (ONE|TWO) and escape a literal dot with a backslash.',
+     '^('+word+'|'+other+')\\.[0-9]{2}$',i=>[[word+'.'+pad(i),true],[other+'.'+pad(i),true],[word+'X'+pad(i)],['X'+other+'.'+pad(i)],[word+'.'+pad(i)+'X']])
+   case 6:return regex('Reject reserved letters','Keep '+prefix+' followed by exactly one character other than '+a+' or '+b+', then two digits. Punctuation is allowed.',
+     'A caret inside the opening bracket excludes characters.','[^XY] consumes one character that is neither X nor Y. It is different from ^[XY].',
+     '^'+prefix+'[^'+a+b+'][0-9]{2}$',i=>[[prefix+c+pad(i),true],[prefix+'-'+pad(i),true],[prefix+a+pad(i)],[prefix+b+pad(i)],[prefix+pad(i)],[prefix+c+c+pad(i)]])
+   }
+ }
+ if(topic===3){
+   const label=prefix+'.'+n
+   const rows=data.map((x,i)=>x+' '+[word,word.toLowerCase(),word+'-TEST',other,'PRE'+word][i%5]+' '+(i%3?zone:'CENTER'))
+   switch(variant){
+   case 2:return filter('Locate the source lines','Keep rows whose middle field is exactly '+word+' ignoring case. Prefix each with its original line number and a colon. Keep original order.',
+     'grep head','Filtering first would lose the original addresses.','Combine -i and -n in one search. Quote spaces on both sides of the field.',
+     "grep -in ' "+word+" ' "+file,rows,rows.flatMap((x,i)=>x.split(' ')[1].toUpperCase()===word?[(i+1)+':'+x]:[]))
+   case 3:return filter('Exclude a field','Drop rows whose middle field is exactly '+word+' in uppercase. Keep lowercase, prefixed and test labels. Preserve row order.',
+     'grep head','Identify the unwanted rows first, then invert that selection.','grep -v keeps rows without the pattern. Include the spaces that bound the field.',
+     "grep -v ' "+word+" ' "+file,rows,rows.filter(x=>x.split(' ')[1]!==word))
+   case 4:{
+     const labels=shuffled(data.map((x,i)=>[label,label+'0',prefix+'X'+n,'OLD '+label,x][i%5]))
+     return filter('Count exact tags','Count lines equal to '+label+' including the literal dot. Save only the number.',
+       'grep head','A literal search can still match part of a longer line.','Combine -F for literal text and -x for entire lines. Add -c when your selection looks right.',
+       "grep -Fxc '"+label+"' "+file,labels,[String(labels.filter(x=>x===label).length)])
+   }
+   case 5:{
+     const root='logs-'+n
+     const logs=data.map((x,i)=>[root+'/'+group+'-'+i%7+'/'+x+'.log',x+'\n'+[label,label+'0','OLD '+label,prefix+'X'+n][i%4]+'\nEND'])
+     return report('Search inside a tree','Find files anywhere under '+root+' containing a whole line equal to '+label+'. Write sorted paths including '+root+'/ to '+result+'. Keep the logs intact.',
+       'grep sort ls','Search file contents recursively and report each matching name once.','Combine -r for recursion and -l for filenames. Use -Fx for one complete literal line.',
+       "grep -rlFx '"+label+"' "+root+' | sort > '+result,Object.fromEntries(logs),result,logs.filter(([,body])=>body.split('\n').includes(label)).map(([name])=>name).sort().join('\n'))
+   }
+   case 6:return filter('Combine two searches','Keep original lines ending in '+zone+' with the exact middle field '+word+' or '+other+', case sensitive. Keep input order.',
+     'grep head','Test one condition at a time. Keep the alternatives inside shell quotes.','Use grep -E with (ONE|TWO) for alternatives. Pipe into a second grep ending its pattern with $.',
+     "grep -E ' ("+word+'|'+other+") ' "+file+" | grep ' "+zone+"$'",rows,rows.filter(x=>x.endsWith(' '+zone)&&[word,other].includes(x.split(' ')[1])))
+   }
+ }
+ if(topic===4){
+   const root=group+n,folder=pick(['active','review','incoming'])
+   const paths=[],entries=[]
+   const spec={
+     2:['Match a filename pattern','regular files whose names start with '+prefix+'- and end in .log, case sensitive',
+       "-type f -name '"+prefix+"-*.log'",'Match the final name, even in nested folders.',"Quote a glob like 'tag-*.txt' after -name. The star is a filename wildcard."],
+     3:['Choose one depth','regular .txt files exactly three levels below the starting folder',
+       "-mindepth 3 -maxdepth 3 -type f -name '*.txt'",'Count the starting folder as zero. A maximum alone keeps shallower results too.','Set -mindepth N and -maxdepth N to the same number for a single level.'],
+     4:['Match the full path','regular .log files under a folder named exactly '+folder+' at any depth',
+       "-type f -path '*/"+folder+"/*.log'",'The folder is part of the path, not the last name. Include both slashes.','Use -path instead of -name. In a quoted path pattern, * can also span slashes.'],
+     5:['Locate shortcuts','symbolic links whose names end in .ref, ignoring case',
+       "-type l -iname '*.ref'",'A regular file can have the same extension as a symbolic link.','Use -type l (lowercase L) for links and -iname for case-insensitive matching.'],
+     6:['Filter paths with a regex','regular files named '+prefix+'- followed by exactly two digits and a literal .txt extension',
+       "-type f | grep -E '/"+prefix+"-[0-9]{2}\\.txt$'",'find prints a path per line. Match the final slash before the filename.','Pipe find output into grep -E. A glob star and a regex repetition have different meanings.']
+   }[variant]
+   for(const [i,id] of data.entries()){
+     const base=root+'/'+id+'/',k=i%5
+     let kind='f',path
+     if(variant===2){
+       path=base+(i%2?'archive/':'')+[prefix+'-'+id+'.log',prefix.toLowerCase()+'-'+id+'.log',prefix+'-'+id+'.log.old','OLD'+prefix+'-'+id+'.log',prefix+'-'+id+'.log'][k]
+       if(k===4)kind='d'
+     }else if(variant===3){
+       path=base+['bin/note.txt','note.txt','bin/old/note.txt','bin/note.csv','bin/note.txt'][k]
+       if(k===4)kind='d'
+     }else if(variant===4){
+       path=base+[folder+'/scan.log',folder+'-old/scan.log','old/'+folder+'/day/scan.log',folder+'/scan.dat','old/scan.log'][k]
+     }else if(variant===5){
+       path=base+['box.ref','box.REF','box.ref','box.lnk','box.ref.old'][k]
+       if(k!==2)kind='l'
+     }else{
+       path=base+[prefix+'-'+pad(i)+'.txt',prefix+'-0'+pad(i)+'.txt',prefix+'-'+pad(i)+'Xtxt','OLD'+prefix+'-'+pad(i)+'.txt',prefix+'-'+pad(i)+'.txt'][k]
+       if(k===4)kind='d'
+     }
+     entries.push([path,kind])
+     if(k===0||variant===4&&k===2||variant===5&&k===1)paths.push(path)
+   }
+   return drill(spec[0],'Under '+root+', find '+spec[1]+'. Save sorted paths including '+root+'/ in '+result+'.',
+     variant===6?'find grep sort':'find ls sort',spec[3],spec[4],'find '+root+' '+spec[2]+' | sort > '+result,
+     ()=>{for(const [p,kind] of entries){
+       if(kind==='d')mkdir(p)
+       else{put(p,'Record');if(kind==='l')state.links[abs(p)]='/etc/hostname'}
+     }},{['Save the matching paths in '+result]:eq(result,paths.sort().join('\n'))})
+ }
+ if(topic===5){
+   const sep=pick([',',':','|']),quote="'"+sep+"'"
+   const records=data.map((x,i)=>[pad(i+1),i%3?zone:'CENTER',x,[word,other,word+'-TEST','IDLE'][i%4],group+'-'+i%7])
+   const rows=records.map(row=>row.join(sep))
+   const fields='Columns are sequence, zone, ID, action and station, separated by '+sep+'. '
+   const cut="cut -d "+quote+" -f ",awk="awk -F "+quote+" '"
+   function project(title,task,tools,hint,syntax,command,expected){
+     return filter(title,fields+task,tools,hint,syntax,command,rows,expected)
+   }
+   switch(variant){
+   case 2:return project('Select separated fields','Write the zone and action in source order using the original separator. Keep duplicate rows.',
+     'head cut','Count from one. A comma in the field list separates field numbers regardless of the input delimiter.',
+     "cut -d ':' -f 1,3 FILE chooses two nonadjacent fields.",cut+'2,4 '+file,records.map(r=>r[1]+sep+r[3]))
+   case 3:return project('Extract a field range','Keep the ID through station columns inclusive in input order. Preserve the separator.',
+     'head cut','Consecutive fields can be selected together.','Use -f START-END for a closed range or -f START- to continue to the end.',
+     cut+'3-5 '+file,records.map(r=>r.slice(2).join(sep)))
+   case 4:return project('List unique stations','Write distinct station names, sorted alphabetically.',
+     'head cut sort','Extract the column before removing duplicates.','Use cut -d DELIMITER -f N FILE | sort -u.',
+     cut+'5 '+file+' | sort -u',[...new Set(records.map(r=>r[4]))].sort())
+   case 5:return project('Extract IDs by action','Keep just the IDs whose action is exactly '+word+'. Preserve input order.',
+     'grep cut head','A longer action starts with the same letters. Quote the delimiters around the match.','Use grep -F to match literal separators, then pipe to cut -d DELIMITER -f N.',
+     "grep -F '"+sep+word+sep+"' "+file+' | '+cut+'3',records.filter(r=>r[3]===word).map(r=>r[2]))
+   case 6:{
+     const mixed=rows.map((row,i)=>i%6?row:'Comment '+i)
+     return filter('Skip notes without fields',fields+'Ignore single-column comment lines without separators. Write only IDs in input order.',
+       'cut head','By default cut passes through lines without a delimiter.','Add -s to suppress lines with no delimiter. Preview with head first.',
+       cut+'3 -s '+file,mixed,records.filter((_,i)=>i%6).map(r=>r[2]))
+   }
+   case 7:return project('Reorder columns','For '+zone+' only, write ID followed by a colon and the sequence number on each line. Keep source order.',
+     'awk head','cut keeps input column order. With awk, print fields in whichever order you need.','Try a shape like $2 == "VALUE" { print $4 ":" $1 } inside single quotes.',
+     awk+'$2 == "'+zone+'" { print $3 ":" $1 }\' '+file,records.filter(r=>r[1]===zone).map(r=>r[2]+':'+r[0]))
+   case 8:return project('Match a field with awk','Keep IDs where the action starts with '+word+' including test actions. Preserve row order.',
+     'awk head','Use a prefix test on the action column, leaving the end open.','$2 ~ /^ABC/ tests field two against a regular expression starting with ABC.',
+     awk+'$4 ~ /^'+word+"/ { print $3 }' "+file,records.filter(r=>r[3].startsWith(word)).map(r=>r[2]))
+   case 9:return project('Exclude a suffix','Write IDs from '+zone+' whose action does not end with -TEST. Keep input order.',
+     'awk head','Both tests apply to the same record. Negate only the suffix test.','Combine a text comparison with && and a negative pattern such as $3 !~ /OLD$/.',
+     awk+'$2 == "'+zone+'" && $4 !~ /-TEST$/ { print $3 }\' '+file,records.filter(r=>r[1]===zone&&!r[3].endsWith('-TEST')).map(r=>r[2]))
+   case 10:{
+     const low=randomInt(12,29),high=low+randomInt(10,24)
+     return project('Choose a sequence window','Write IDs for sequence numbers from '+low+' inclusive to '+high+' exclusive. Preserve order.',
+       'awk head','The sequence numbers are fixed-width text. Include the lower boundary and exclude the upper one.',
+       'Use $1 >= "10" && $1 < "20" for a ten-row window.',
+       awk+'$1 >= "'+low+'" && $1 < "'+high+'" { print $3 }\' '+file,records.slice(low-1,high-1).map(r=>r[2]))
+   }
+   case 11:return project('Select two exact actions','For actions exactly '+word+' or '+other+', write station followed by a slash and ID. Keep row order.',
+     'awk head','Group alternatives before anchoring the field. A test suffix must fail.','Use $N ~ /^(A|B)$/ before the action. Join fields with print $1 "/" $2.',
+     awk+'$4 ~ /^('+word+'|'+other+')$/ { print $5 "/" $3 }\' '+file,records.filter(r=>[word,other].includes(r[3])).map(r=>r[4]+'/'+r[2]))
+   }
+ }
+ throw new RangeError('Unknown syntax drill')
+}
+
+// Read-only practice against the actual fixture before the learner runs a command.
+function preparePreview(d){
+ const box=$('#practicePreview')
+ box.open=false
+ box.hidden=![2,3,4,5].includes(d.topic)
+ if(box.hidden)return
+ const entries=Object.keys(files).filter(p=>p.startsWith(home+'/')&&!Object.hasOwn(initial,p))
+ const names=d.topic===4
+ const records=names?entries.map(base):entries.filter(p=>typeof files[p]==='string').flatMap(p=>files[p].split('\n'))
+ const sample=$('#previewRows')
+ const fields=d.topic===5
+ $('#previewLabel').textContent=fields?'Explore the columns':names?'Try a filename glob':'Try a regular expression'
+ $('#trialPattern').hidden=fields
+ $('#trialFields').hidden=!fields
+ if(fields){
+   const sep=records.find(row=>/[|,:]/.test(row))?.match(/[|,:]/)?.[0]
+   const columns=records.find(row=>row.includes(sep))?.split(sep)
+   if(!columns){box.hidden=true;return}
+   const buttons=$('#trialFields')
+   buttons.replaceChildren()
+   $('#previewNote').textContent='Select a field to preview it on the first four delimited rows. Fields start at 1.'
+   columns.forEach((_,i)=>{
+     const b=button(buttons,'$'+(i+1),()=>{
+       for(const el of buttons.children)el.setAttribute('aria-pressed',String(el===b))
+       const examples=records.filter(row=>row.includes(sep)).slice(0,4)
+       sample.textContent="cut -d '"+sep+"' -f "+(i+1)+"   ·   awk -F '"+sep+"' '{ print $"+(i+1)+" }'\n\n"+examples.map(row=>row+' → '+row.split(sep)[i]).join('\n')
+     })
+     if(i===0)b.onclick()
+   })
+   return
+ }
+ const input=$('#trialPattern')
+ input.value=''
+ input.placeholder=names?'*.txt':'^[A-Z]'
+ $('#previewNote').textContent=names?'Try a -name glob without quotes. This checks names alone, including folders. * matches zero or more characters.':'Try a case-sensitive grep -E pattern without shell quotes. The preview checks original lines and leaves files untouched.'
+ input.oninput=()=>{
+   try{
+     if(!input.value){sample.textContent=records.slice(0,5).join('\n');return}
+     const test=names?name=>matchStar(input.value,name):lineMatcher(input.value,'E')
+     const yes=[],no=[]
+     for(const line of records)(test(line)?yes:no).push(line)
+     sample.textContent=[yes.length+' of '+records.length+' match',...yes.slice(0,3).map(x=>'✓ '+x),...no.slice(0,3).map(x=>'× '+x)].join('\n')
+   }catch(e){sample.textContent=e.message}
+ }
+ input.oninput()
+}
+
+// Focus buttons and mixed-topic rounds draw from the same generators.
+const focusPools={
+ find:[4,[0,1,2,3,4,5,6]],
+ cut:[5,[0,2,3,4,5,6]],
+ awk:[5,[1,7,8,9,10,11]],
+ grep:[3,[0,1,2,3,4,5,6]],
+ Regex:[2,[0,1,2,3,4,5,6]]
+}
+function variantsFor(topic){
+ const choices=Object.values(focusPools).filter(([t])=>topic===t).flatMap(([,variants])=>variants)
+ return choices.length?choices:[0,1]
+}
+function makeDrill(topic,variant){
+ const n=randomInt(11,89),zone=pick(['NORTH','WEST','EAST','SOUTH']),tag=zone+'-'+n
+ const file='shift-'+n+'.txt',result='result-'+n+'.txt',size=randomInt(64,96)
+ const id=i=>'P-'+pad(i,3)
+ const group=pick(['bay','gate','pier'])
+ const data=shuffled(lines(size,i=>id(i)))
+ const take=randomInt(3,9)
+ const filter=(title,task,tools,hint,syntax,command,items,expected)=>report(title,
+   'Read '+file+'. '+task+' Save the result in '+result+'. Keep the original.',tools,hint,syntax,
+   command+' > '+result,{[file]:items.join('\n')},result,expected.join('\n'))
+ if(variant>=2)return {...syntaxDrill(topic,variant,{n,zone,file,result,size,data,group,take,filter}),topic,variant}
+ let d
+ switch(topic){
+ case 0:{
+   const dir=group+' '+n,folder='out-'+n,src=dir+'/'+file,dst=folder+'/'+tag+'.txt'
+   d=drill(variant?'Move a dispatch':'Back up a dispatch','Create '+folder+'. '+(variant?'Move':'Copy')+' '+src+' to '+dst+'. '+(variant?'Remove the old name.':'Keep the original.')+' Leave the other notes alone.',
+    'ls mkdir cp mv','The source folder contains a space. Quote the entire source path.','mkdir DIR, then '+(variant?'mv':'cp')+' "folder name/file" DIR/NEW',
+    'mkdir '+folder+'\n'+(variant?'mv':'cp')+' "'+src+'" '+dst,()=>{put(src,tag);put(dir+'/keep.txt','Archive')},
+    {'Create the destination folder':()=>isDir(folder),'Deliver the renamed note':eq(dst,tag),
+     'Check the original and neighboring note':()=>text(dir+'/keep.txt')==='Archive'&&(variant?missing(src):text(src)===tag)})
+   break
+ }
+ case 1:{
+   const items=variant?data.flatMap((x,i)=>i%take?[x]:[x,x]):data
+   d=variant?filter('Spot repeated scans','Keep one ID per adjacent repeated group in scan order.','uniq cat','Sorting changes which rows are neighbors.','uniq -d FILE keeps repeated groups.','uniq -d '+file,items,data.filter((_,i)=>i%take===0)):
+   report('Sample the queue','Read '+file+'. Save the first '+take+' IDs in '+result+', then append the final ID on another line. Keep the original.','head tail cat','Inspect each end separately before writing.','Use head -n N with > and tail -n 1 with >>.','head -n '+take+' '+file+' > '+result+'\ntail -n 1 '+file+' >> '+result,{[file]:items.join('\n')},result,[...items.slice(0,take),items.at(-1)].join('\n'))
+   break
+ }
+ case 2:{
+   const letter=pick(['A','B','G','Q']),sep=variant?'.':'-',digits=pick([2,3])
+   const prefix=letter+sep
+   const items=shuffled(lines(size,i=>[prefix+pad(i,digits),'X'+prefix+pad(i,digits),prefix+pad(i,digits)+'X',letter+'_'+pad(i,digits),prefix+pad(i,digits+1)][i%5]))
+   d=filter('Validate '+letter+' labels','Keep whole lines consisting of '+prefix+' followed by exactly '+digits+' digits. Keep input order.','grep head','Anchor both ends. '+(variant?'A literal dot needs a backslash.':'Count only the digits.'),"Try the shape grep -E '^Z-[0-9]{4}$' FILE.",
+     "grep -E '^"+letter+(variant?'\\.':'-')+'[0-9]{'+digits+"}$' "+file,items,items.filter(x=>x.startsWith(prefix)&&x.length===digits+2))
+   break
+ }
+ case 3:{
+   const word=pick(['DELAY','ALERT','CHECK'])
+   const items=data.map((x,i)=>x+' '+[word,word.toLowerCase(),word+'-TEST','OK'][i%4]+' '+zone)
+   const hits=items.filter(s=>s.toUpperCase().includes(' '+word+' '))
+   d=filter('Separate live messages','Match the whole middle field '+word+' regardless of case. '+(variant?'Save only the count.':'Keep the last '+take+' matches in order.'),'grep tail','Include the spaces around the field to exclude test messages.','Use grep -i for case. Add -c for counts or pipe to tail -n N for a window.',"grep -i"+(variant?'c':'')+" ' "+word+" ' "+file+(variant?'':' | tail -n '+take),items,variant?[String(hits.length)]:hits.slice(-take))
+   break
+ }
+ case 4:{
+   const root=group+n,entry=variant?'Review':'seal-'+n+'.txt'
+   const paths=data.map(x=>root+'/'+x+'/'+entry)
+   d=drill('Search '+root,'Under '+root+', list '+(variant?'directories':'regular files')+' named '+entry.toLowerCase()+' ignoring case, up to depth 2. Save sorted paths including '+root+'/ in '+result+'.',
+    'find sort ls','Start at depth zero. Some names match at the wrong depth or have the wrong type.','Use -maxdepth N, -type f or d and -iname NAME. Pipe the paths to sort.',
+    'find '+root+' -maxdepth 2 -type '+(variant?'d':'f')+' -iname '+entry.toLowerCase()+' | sort > '+result,
+    ()=>paths.forEach((p,i)=>{
+      if((i%take===0)===!!variant)mkdir(p);else put(p,'slip')
+      const deep=parentDir(p)+'/old/'+entry
+      if(variant)mkdir(deep);else put(deep,'archived')
+    }),{['Save matching paths in '+result]:eq(result,paths.filter((_,i)=>i%take===0).sort().join('\n'))})
+   break
+ }
+ case 5:{
+   const items=data.map((x,i)=>(i%3?zone:'CENTRAL')+'|'+id(Number(x.slice(2))%24)+'|'+(i%4?'READY':'WAIT'))
+   const selected=items.filter(s=>s.startsWith(zone+'|')&&(!variant||s.endsWith('|READY'))).map(s=>s.split('|')[1])
+   d=filter('Read the parcel ledger','Fields are zone, ID and status. Keep '+zone+(variant?' READY':'')+' rows. Save '+(variant?'IDs in input order including duplicates.':'unique IDs sorted alphabetically.'),
+    'head grep cut sort awk','Choose rows before removing the zone field.',"Use cut -d '|' -f N or awk -F '|' with a row test and a print action.",
+    variant?`awk -F '|' '$1 == "${zone}" && $3 == "READY" { print $2 }' ${file}`:`grep '^${zone}|' ${file} | cut -d '|' -f 2 | sort -u`,items,variant?selected:[...new Set(selected)].sort())
+   break
+ }
+ case 6:{
+   const names=data.map(x=>'freight/'+x+'.dat'),parcel=pick(names),payload='Dispatch '+tag
+   const inputs=Object.fromEntries(names.map(x=>[x,x===parcel?'GZIP:'+payload:'Plain label']))
+   d=report('Inspect the freight','Find the only compressed file in freight. Save '+(variant?'its relative path including freight/':'its decompressed message')+' in '+result+'. Keep every parcel.',
+    'file grep gzip echo','The extension is identical for every parcel. Inspect their contents.','Try file DIR/*.dat | grep gzip. Use gzip -dc PATH to read the message.',
+    'file freight/*.dat | grep gzip\n'+(variant?'echo ':'gzip -dc ')+parcel+' > '+result,inputs,result,variant?parcel:payload)
+   break
+ }
+ case 7:{
+   const link='share-'+n,modeWanted=pick(['600','640','660'])
+   d=drill('Share the dispatch','Set '+file+' to mode '+modeWanted+'. Create a '+(variant?'symbolic':'hard')+' link named '+link+' to it. Keep the source.',
+    'ln chmod stat ls readlink','One link type stores a path. The other shares an inode.','ln SOURCE NAME makes a hard link. Use -s for a symbolic link. chmod MODE FILE sets the permissions.',
+    'chmod '+modeWanted+' '+file+'\nln '+(variant?'-s ':'')+file+' '+link,()=>put(file,tag),
+    {'Set the source mode':()=>mode(file)===modeWanted&&text(file)===tag,'Verify the link':()=>text(link)===tag&&(variant?!!state.links[abs(link)]&&resolve(abs(link))===abs(file):inode(file)===inode(link)&&!state.links[abs(link)])})
+   break
+ }
+ case 8:{
+   const flag=variant?'-m':'-r',label=variant?'machine architecture':'kernel release'
+   d=drill('Monitor job '+n,'Launch a background sleep for '+n+' seconds. Inspect its PID with ps. Write the '+label+' and that PID on separate lines in '+result+'.',
+    'sleep ps uname echo','Inspect the job before its timer expires. You can launch another if necessary.','Use & at the end, ps -p "$!" for the latest job, and uname '+flag+' for the system value.',
+    'sleep '+n+' &\nps -p "$!"\nuname '+flag+' > '+result+'\necho "$!" >> '+result,()=>{},
+    {'Start and inspect the requested job':()=>state.seconds===n&&has('inspect-'+state.pid)(),['Write '+result]:()=>!!state.pid&&text(result)===(variant?'x86_64':'6.8.0-harbor')+'\n'+state.pid})
+   break
+ }
+ case 9:{
+   const port=9000+n,host=variant?'0.0.0.0':'127.0.0.1'
+   const sockets=shuffled(lines(size,i=>i===1?'LISTEN '+host+':'+port:i%2?'ESTAB '+host+':'+(6000+i):'LISTEN '+(variant?'127.0.0.1':'0.0.0.0')+':'+(7000+i)))
+   d=report('Locate the listener','Inspect the simulated sockets. Save only the TCP port listening on '+host+' in '+result+'.',
+    'ss grep echo cat','Check both the connection state and local address.','ss -lnt lists listeners. Filter with grep -F and read the number after the colon.',
+    "ss -lnt | grep -F '"+host+":'\necho "+port+' > '+result,{'sockets.txt':sockets.join('\n')},result,String(port),{'Inspect the sockets':has('sockets')})
+   break
+ }
+ case 10:{
+   const script=group+n+'.sh',args=variant?['Blue Gate','Sea Wall']:['West Pier','Box '+n]
+   const body=variant?'for item in "$@"; do\n  echo "'+zone+': $item"\ndone':'printf "%s / %s\\n" "$1" "$2"'
+   const expected=a=>variant?a.map(x=>zone+': '+x).join('\n'):a.join(' / ')
+   d=drill('Program the label printer','Edit '+script+' in nano. Keep the shebang. '+(variant?'For each argument print '+zone+': followed by a space and the argument, one line each.':'Print the first two arguments separated by a space, slash and space on one line.')+' Preserve spaces. Make the script executable and run it.',
+    'nano chmod bash echo printf','Test with a quoted name containing spaces.',variant?'Loop over "$@" with for item in "$@"; do and close with done.':'Use two %s placeholders and pass "$1" and "$2" to printf.',
+    'nano '+script+'\n\n#!/bin/bash\n'+body+'\n\nchmod u+x '+script+'\n./'+script+' "'+args.join('" "')+'"',()=>put(script,'#!/bin/bash\n'),
+    {'Keep the shebang and enable execution':()=>text(script)?.startsWith?.('#!/bin/bash\n')&&!!(Number(mode(script)[0])&1),
+     'Run the script':has('run-'+script),'Handle different inputs':()=>{
+       try{return [args,['North Dock','A'],variant?['X','Y','Z']:['A','Long Label']].every(a=>bashLesson(text(script),a).value===expected(a))}catch{return false}
+     }})
+   d.editor=script
+   break
+ }
+ default:throw new RangeError('Unknown practice topic')
+ }
+ return {...d,topic,variant}
+}
+
+let rangeSession=null
+const remainingVariants=new Map()
+function startDrills(focus=null){
+ const topics=focus?[focusPools[focus][0]]:shuffled([...selectedTopics])
+ if(!topics.length)return
+ const deck=[]
+ for(let i=0;i<3;i++){
+   const topic=topics[i%topics.length],key=focus||topic
+   let pool=remainingVariants.get(key)
+   if(!pool?.length){
+     const used=deck.filter(d=>d.topic===topic).map(d=>d.variant)
+     const options=focus?focusPools[focus][1]:variantsFor(topic)
+     // At a cycle boundary draw unused exercises first, even across rounds.
+     pool=shuffled(options).sort((a,b)=>Number(used.includes(b))-Number(used.includes(a)))
+     remainingVariants.set(key,pool)
+   }
+   deck.push(makeDrill(topic,pool.pop()))
+ }
+ playDrills(deck,focus)
+}
+function playDrills(deck,focus=null){
+ if(!rangeSession){
+   const campaign={state,files,warning,trace,historyLines,pos,input:cmd.value,
+     log:Array.from($('#log').children),scroll:$('#screen').scrollTop,
+     receiptText:$('#receipt').textContent,
+     hidden:defaultLayout.map(id=>$('#'+id).hidden),folded:$('#lessonBody').hidden,
+     receipt:!$('#completion').hidden,recap:!$('#recap').hidden}
+   rangeSession={campaign}
+ }
+ Object.assign(rangeSession,{deck,focus,index:0,results:[],shown:false})
+ loadDrill()
+}
+function loadDrill(){
+ const r=rangeSession
+ r.current=r.deck[r.index]
+ state={done:[],free:[]}
+ reset(-1,r.current.setup)
+ preparePreview(r.current)
+ historyLines=[];pos=0;cmd.value=''
+ hideCompletion()
+ modal.close()
+ $('#terminal').hidden=false;$('#dispatch').hidden=false
+ welcome()
+ if(innerWidth<=850){cmd.blur();$('#dispatch').scrollIntoView({block:'start'})}
+ else cmd.focus()
+}
+function renderDrill(){
+ const r=rangeSession,d=r.current
+ $('#lesson').hidden=true
+ $('#num').textContent='DRILL '+(r.index+1)+' of '+r.deck.length
+ $('#reward').textContent=r.shown?'Walkthrough':'No XP'
+ $('#sectionName').textContent=r.focus?'Focused practice · '+r.focus:rangeTopics[d.topic][0]
+ $('#title').textContent=d.title;$('#brief').textContent=d.task
+ $('#goals').innerHTML=Object.keys(d.goals).map((goal,i)=>'<div class="goal">'+(state.seen.includes(i)?'<em>☑</em>':'<span class="muted">☐</span>')+esc(goal)+'</div>').join('')
+ $('#chips').replaceChildren()
+ for(const tool of d.tools)button($('#chips'),tool,()=>showGuide(tool))
+ $('#notice').textContent=state.celebrated?'✓ Solved. Continue when ready.':''
+ $('#submit').textContent=state.celebrated?'Next →':'Check work'
+ $('#map').textContent='Leave'
+ $('#controlTitle').textContent='Practice'
+ $('#drillTools').hidden=false
+ $('#skipDrill').hidden=state.celebrated
+ $('#resetDrill').hidden=state.celebrated
+ $('#score').textContent='Practice'
+ arrange()
+}
+function checkDrill(manual=false){
+ if(state.celebrated||modal.open)return
+ const r=rangeSession,goals=Object.keys(r.current.goals)
+ const missing=goals.find((_,i)=>!state.seen.includes(i))
+ if(missing){
+   if(manual){
+     const note=r.current.feedback?.()||'Try Hint for a strategy or syntax example.'
+     $('#notice').textContent='Still to do — '+missing+'. '+note
+   }
+   return
+ }
+ state.celebrated=true;renderDrill()
+ $('#receipt').textContent='✓ Drill solved'+(r.shown?' with walkthrough':'')
+ $('#recap').textContent=r.current.hint+' '+r.current.syntax
+ $('#recap').hidden=true;$('#showRecap').setAttribute('aria-expanded','false')
+ $('#advanceMission').textContent=r.index===r.deck.length-1?'Results':'Next →'
+ $('#advanceMission').onclick=()=>finishDrill(true)
+ $('#completion').hidden=false
+}
+function finishDrill(solved){
+ const r=rangeSession
+ if(!r||solved!==state.celebrated)return
+ const result=solved?(r.shown?'Guided':'Solved'):'Skipped'
+ const records=[...r.results,{exercise:r.current,result}]
+ if(r.index+1<r.deck.length){
+   r.results=records;r.index++;r.shown=false;loadDrill()
+   return
+ }
+ const retry=records.filter(x=>x.result!=='Solved').map(x=>x.exercise)
+ openPanel('Practice results','<p>'+ (records.length-retry.length)+' of '+records.length+' solved independently. Campaign XP stays unchanged.</p>'+
+   records.map(x=>'<div class="goal">'+esc(x.exercise.title)+' <em class="push">'+x.result+'</em></div>').join('')+'<div class="row tools" id="drillEnd"></div>')
+ if(retry.length)button($('#drillEnd'),'Retry guided or skipped',()=>playDrills(retry,r.focus))
+ button($('#drillEnd'),'New drills',()=>startDrills(r.focus)).className='primary'
+ button($('#drillEnd'),'Choose topics',()=>{leaveDrills();practiceRange()})
+ button($('#drillEnd'),'Return to mission',leaveDrills)
+}
+function leaveDrills(){
+ const c=rangeSession.campaign
+ rangeSession=null
+ ;({state,files,warning,trace,historyLines,pos}=c)
+ cmd.value=c.input
+ modal.close();hideCompletion()
+ $('#map').textContent='Map';$('#controlTitle').textContent='Mission control'
+ $('#drillTools').hidden=true;$('#practicePreview').hidden=true
+ welcome()
+ $('#log').replaceChildren()
+ for(const item of c.log)$('#log').append(item)
+ $('#screen').scrollTop=c.scroll
+ defaultLayout.forEach((id,i)=>$('#'+id).hidden=c.hidden[i])
+ $('#lessonBody').hidden=c.folded;arrange()
+ if(c.receipt){showCompletion(state.level,0);$('#receipt').textContent=c.receiptText;if(c.recap)$('#showRecap').onclick()}
+ $('main').scrollIntoView({block:'start'})
+}
+function drillMenu(){
+ openPanel('Leave practice?','<p>Leaving discards this temporary round. Your mission files and XP stay as they were.</p><div class="row tools" id="leaveActions"></div>')
+ button($('#leaveActions'),'Keep practicing',()=>modal.close())
+ button($('#leaveActions'),'Choose topics',()=>{leaveDrills();practiceRange()})
+ button($('#leaveActions'),'Return to mission',leaveDrills)
+}
+function drillHint(){
+ const d=rangeSession.current
+ openPanel('Practice hint','<p>'+esc(d.hint)+'</p><details id="syntaxHint"><summary>Show syntax help</summary><pre>'+esc(d.syntax)+'</pre></details>')
+}
+function drillSolution(){
+ const r=rangeSession
+ function show(){
+   if(!state.celebrated)r.shown=true
+   renderDrill()
+   openPanel('One way to solve it','<p>From the starting folder in a fresh drill. '+(r.current.editor?'Open the editor, save the middle block, then run the final commands.':'Try one command per line.')+'</p><pre>'+esc(r.current.solution)+'</pre>')
+ }
+ if(r.shown||state.celebrated)return show()
+ openPanel('Show a walkthrough?','<p>This drill will count as guided. You can retry it independently after the round.</p>')
+ button($('#content'),'Show walkthrough',show)
+}
+$('#resetDrill').onclick=()=>{
+ openPanel('Reset this drill?','<p>Restore the same starting files and clear your practice commands. Walkthrough use stays recorded for this attempt.</p>')
+ button($('#content'),'Reset drill',loadDrill)
+}
+$('#skipDrill').onclick=()=>finishDrill(false)
+
 function practiceRange(){
- openPanel('Practice range','<p>Pick one or more topics for a random round of up to five questions. Your files, mission and XP stay as they are.</p><div id="rangeTopics"></div><div class="row tools"><button id="allTopics"></button><button class="primary push" id="beginRound"></button></div>')
+ if(rangeSession)return drillMenu()
+ openPanel('Practice range','<h3>Start three focused drills</h3><div id="focusDrills" class="chips"></div><h3>Mix topics</h3><small>Pick topics below for drills or a quiz. Your mission and XP stay safe.</small><div id="rangeTopics"></div><div class="row tools" id="practiceButtons"><button id="allTopics"></button><button id="beginRound"></button><button class="primary" id="beginDrills">Start drills</button></div>')
+ for(const name of Object.keys(focusPools))button($('#focusDrills'),name,()=>startDrills(name))
  function update(){
    const count=rangeTopics.reduce((n,[,cards],i)=>n+(selectedTopics.has(i)?cards.length:0),0)
+   $('#beginDrills').disabled=!count
    $('#beginRound').disabled=!count
-   $('#beginRound').textContent=count?'Start · '+Math.min(count,5)+' questions':'Pick topics'
+   $('#beginRound').textContent=count?'Quiz · '+Math.min(count,5):'Quiz'
    $('#allTopics').textContent=selectedTopics.size===rangeTopics.length?'Clear all':'Select all'
    Array.from($('#rangeTopics').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(selectedTopics.has(i))))
  }
@@ -2216,6 +2790,7 @@ function practiceRange(){
    else rangeTopics.forEach((_,i)=>selectedTopics.add(i))
    update()
  }
+ $('#beginDrills').onclick=()=>startDrills()
  $('#beginRound').onclick=newRound
  update()
 }
@@ -2467,6 +3042,7 @@ function lesson(){
  }
 }
 function missionsPanel(){
+ if(rangeSession)return drillMenu()
  openPanel('Mission map','<p>Jump to a lesson or puzzle. Each mission has its own saved workspace. Restart resets this mission’s files and checklist, keeping XP and solution history.</p><button id="rangeLink">Practice range · Choose topics</button><div id="groups"></div>')
  $('#rangeLink').onclick=practiceRange
  button($('#groups'),'Restart '+missionNumber(state.level),()=>{
@@ -2562,6 +3138,8 @@ for(const k of Object.keys(icons)){
 for(const b of document.querySelectorAll('[data-hide]'))b.onclick=()=>{$('#'+b.dataset.hide).hidden=true;arrange()}
 function print(s,cls=''){const t=document.createElement('div');t.textContent=s;t.className=cls;$('#log').append(t);$('#screen').scrollTop=$('#screen').scrollHeight}
 function render(){
+ $('#prompt').innerHTML=state.password?'Practice password': '<em>rook@'+(state.child?'sh':'harbor')+'</em>:<span class="violet">'+esc(state.cwd.replace(home,'~'))+'</span>$'
+ if(rangeSession)return renderDrill()
  const l=state.level,m=missions[l]
  try{localStorage.setItem(key,JSON.stringify({level:l,done:state.done,free:state.free}));localStorage.setItem(savedKey(l),JSON.stringify(state))}catch{persistent=false}
  $('#score').textContent=100*state.done.filter(x=>!state.free.includes(x)).length+' XP'
@@ -2572,7 +3150,7 @@ function render(){
  $('#goals').innerHTML=m[2].map((g,i)=>'<div class="goal">'+(state.seen.includes(i)?'<em>☑</em>':'<span class="muted">☐</span>')+g+'</div>').join('')
  $('#chips').replaceChildren();for(const c of m[3])button($('#chips'),c,()=>showGuide(c))
  lesson();arrange()
- $('#prompt').innerHTML=state.password?'Practice password': '<em>rook@'+(state.child?'sh':'harbor')+'</em>:<span class="violet">'+esc(state.cwd.replace(home,'~'))+'</span>$'
+
  $('#submit').textContent=state.celebrated?'Review result':'Check work'
  $('#notice').textContent=!persistent?'Local storage unavailable. Progress lasts for this session.':state.seen.length===m[2].length?'✓ All objectives met.':''
 }
@@ -2581,7 +3159,7 @@ function welcome(){
  $('#inspect').hidden=true;$('#inspect').open=false
  $('#log').replaceChildren()
  print('NEON HARBOR  //  NIGHT SHIFT','violet')
- print('Welcome, Rook. Your assignment is in Mission control.','muted')
+ print(rangeSession?'Practice range · Temporary files · '+rangeSession.current.title:'Welcome, Rook. Your assignment is in Mission control.','muted')
  print('Type help for commands or man ls for a full manual.\n','muted')
  if(state.level===0&&!state.seen.length)print('First step → Type pwd and press Enter.\n')
  render()
@@ -2596,8 +3174,10 @@ function start(l){
  if(innerWidth<=850){cmd.blur();$('main').scrollIntoView({block:'start'})}
  else reveal('terminal')
 }
-$('#hint').onclick=showHint
+$('#leaveDrill').onclick=drillMenu
+$('#hint').onclick=()=>rangeSession?drillHint():showHint()
 $('#solution').onclick=()=>{
+ if(rangeSession)return drillSolution()
  const l=state.level
  function answer(){if(!state.free.includes(l)&&!state.done.includes(l))state.free.push(l)
  render()
@@ -2610,6 +3190,7 @@ $('#solution').onclick=()=>{
  button($('#content'),'Reveal solution',answer)
 }
 function autoComplete(){
+ if(rangeSession)return checkDrill()
  if(state.seen.length!==missions[state.level][2].length||state.celebrated)return
  // A manual may itself finish the checklist. Let the reader close it first.
  if(modal.open)return
@@ -2618,6 +3199,7 @@ function autoComplete(){
 modal.onclose=autoComplete
 $('#submit').onclick=checkWork
 function checkWork(){
+ if(rangeSession)return state.celebrated?finishDrill(true):checkDrill(true)
  progress();render()
  const l=state.level,m=missions[l],missing=m[2].find((_,i)=>!state.seen.includes(i))
  if(missing){
@@ -2696,7 +3278,7 @@ clock();setInterval(clock,10000);welcome()
 const intro=$('#intro'),hideIntro=$('#hideIntro'),introKey=key+'.hideIntro'
 function showIntro(){
  $('#firstTip').hidden=state.level!==0
- $('#enterMission').textContent='Go to '+(reviews.has(state.level)?'review ':isPuzzle(state.level)?'puzzle ':'mission ')+missionNumber(state.level)+' →'
+ $('#enterMission').textContent=rangeSession?'Back to practice':'Go to '+(reviews.has(state.level)?'review ':isPuzzle(state.level)?'puzzle ':'mission ')+missionNumber(state.level)+' →'
  intro.showModal()
  intro.scrollTop=0
 }
