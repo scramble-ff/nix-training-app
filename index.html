@@ -291,14 +291,14 @@ header svg{width:29px;height:29px}
 /* Original Neon Harbor colors remain the fallbacks on the component rules. */
 html[data-theme=classic]{
  --desk:#006968;--panel:#22292a;--raised:#303838;--bar:#153f52;--well:#101616;
- --console:#000;--signal:#7dff98;--terminalInk:#64ff78;--secondary:#9fddff;
+ --console:#000;--signal:#7dff98;--terminalInk:#fff;--promptInk:#64ff78;--secondary:#9fddff;
  --border:#627272;--text:#f1f4f2;--body:#d5dfdc;--sub:#bfceca;--tag:#18322a;
  --selected:#194931;--hover:#455354;--hoverAccent:#bcffc8;
  --frame:#bfc4c4;--light:#f2f5f4;--shadow:#424747;--title:#003d68;--titleEnd:#167474;
 }
 html[data-theme=hacker]{
  --desk:#070405;--panel:#100c0d;--raised:#211415;--bar:#2b1013;--well:#070405;
- --console:#000;--signal:#ff6565;--terminalInk:#ff4b4b;--secondary:#ff9b8f;
+ --console:#000;--signal:#ff6565;--terminalInk:#fff;--promptInk:#ff4b4b;--secondary:#ff9b8f;
  --border:#773035;--text:#ffe6e4;--body:#e9c3c1;--sub:#d7a09e;--tag:#321315;
  --selected:#48191e;--hover:#502024;--hoverAccent:#ff9a8e;
  --frame:#271617;--light:#9d393e;--shadow:#000;--title:#72151b;--titleEnd:#210609;
@@ -333,7 +333,7 @@ html[data-theme=samurai]{
 #partNote{min-height:3em}
 #cmd{color:inherit}
 #screen{color:var(--terminalInk,inherit)}
-#screen .violet{color:var(--terminalInk,var(--secondary,#c1a4ff))}
+html:not([data-theme=harbor]) #screen :is(.shellPrompt,.shellPrompt em,.shellPrompt .violet){color:var(--promptInk,var(--signal))}
 #screen .bad{color:#ff9494}
 #prompt{overflow-wrap:anywhere}
 #log>div{min-height:1.7em}
@@ -360,7 +360,6 @@ html:is([data-theme=classic],[data-theme=hacker]) :is(.bar,.fxTitle,#intro .bar)
 }
 html:is([data-theme=classic],[data-theme=hacker]) :is(.bar,.fxTitle) button{color:#fff}
 html:is([data-theme=classic],[data-theme=hacker]) #screen{background:black;box-shadow:inset 2px 2px var(--shadow);padding:15px}
-html:is([data-theme=classic],[data-theme=hacker]) #screen em{color:var(--terminalInk)}
 html:is([data-theme=classic],[data-theme=hacker]) :is(header,nav,.status){background:var(--frame);color:var(--text)}
 html:is([data-theme=classic],[data-theme=hacker]) button:not(.bare):not(.primary){box-shadow:inset 1px 1px #ffffff38,inset -1px -1px #0007}
 html:is([data-theme=classic],[data-theme=hacker]) button:active:not(:disabled){box-shadow:inset 2px 2px #0006}
@@ -407,7 +406,7 @@ html[data-theme=samurai] .bar{background:linear-gradient(105deg,#470d15,#171113 
 
 <main>
 <div id="desk"><section id="terminal"><div class="bar"><i data-icon="Terminal"></i>Terminal <span class="push"></span><button class="bare move" id="terminalUp" aria-label="Move terminal up">↑</button><button class="bare move" id="terminalDown" aria-label="Move terminal down">↓</button><button class="bare" data-hide="terminal" aria-label="Minimize terminal">━</button></div>
-<div id="screen"><div id="log" role="log"></div><form class="line"><span id="prompt"></span><input id="cmd" aria-label="Terminal command" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="go"></form></div>
+<div id="screen"><div id="log" role="log"></div><form class="line"><span id="prompt" class="shellPrompt"></span><input id="cmd" aria-label="Terminal command" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="go"></form></div>
 <div id="touch" role="group" aria-label="Terminal shortcuts">
 <button id="pipe" aria-label="Insert pipe">|</button>
 <button id="tab">Tab</button>
@@ -2713,11 +2712,11 @@ function browse(dir=state.cwd){
 
 // Display preferences are shared across missions and never affect scoring.
 const themes={
- classic:['Classic Linux','Gray window frames, black console and green text.','#007575','#c5c7c8','#56ff70'],
+ classic:['Classic Linux','Gray window frames, green prompt and white text on black.','#007575','#c5c7c8','#56ff70'],
  harbor:['Neon Harbor','The original purple and blue harbor at dusk.','#583c96','#6dcfff','#64f5cf'],
  signal:['Signal City','Black skyline, yellow controls and ice-blue text.','#0a0d11','#ffe140','#89e8ff'],
  samurai:['Samurai','White lettering and a red sun above the harbor.','#131013','#ff3a42','#fffafa'],
- hacker:['Red Console','Retro black desktop with a red terminal.','#070505','#822028','#ff5757']
+ hacker:['Red Console','Retro black desktop with a red prompt and white text.','#070505','#822028','#ff5757']
 }
 let activeTheme='classic'
 function applyTheme(name,save=false){
@@ -3906,7 +3905,19 @@ for(const k of Object.keys(icons)){
  b.innerHTML=icon(k)+k
 }
 for(const b of document.querySelectorAll('[data-hide]'))b.onclick=()=>{$('#'+b.dataset.hide).hidden=true;arrange()}
-function print(s,cls=''){const t=document.createElement('div');t.textContent=s;t.className=cls;$('#log').append(t);$('#screen').scrollTop=$('#screen').scrollHeight}
+function print(s,cls='',withPrompt=false){
+ const row=document.createElement('div')
+ row.className=cls
+ if(withPrompt){
+   const prompt=document.createElement('span')
+   prompt.className='shellPrompt'
+   prompt.innerHTML=$('#prompt').innerHTML
+   row.append(prompt)
+   row.append(' '+s)
+ }else row.textContent=s
+ $('#log').append(row)
+ $('#screen').scrollTop=$('#screen').scrollHeight
+}
 function render(){
  $('#shellStatus').textContent=state.child?'sh':'bash'
  $('#prompt').innerHTML=state.password?'Practice password': '<em>rook@'+workstation+'</em>:<span class="violet">'+esc(state.cwd.replace(home,'~'))+'</span>$'
@@ -4009,7 +4020,7 @@ $('#showRecap').onclick=()=>{
  $('#showRecap').setAttribute('aria-expanded',String(!recap.hidden))
 }
 $('form').onsubmit=e=>{
- e.preventDefault();const s=cmd.value;cmd.value='';print($('#prompt').textContent+' '+s,'violet')
+ e.preventDefault();const s=cmd.value;cmd.value='';print(s,'command',true)
  if(s.trim())historyLines.push(s);pos=historyLines.length
  const password=state.password
  $('#inspect').hidden=true
