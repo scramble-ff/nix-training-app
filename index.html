@@ -879,6 +879,9 @@ add('Where does this path start?','From home, enter supplies. Move from supplies
 
 // Descriptions, commands and captions feed both the Guide and terminal help.
 const entries={
+ whoami:['Show your effective username.',['whoami','Print the name of the account running the command.']],
+ id:['Show your user ID, primary group and memberships.',['id','Read names and numbers.'],['id -u','Print your numeric user ID.'],['id -g','Print your primary group ID.'],['id -Gn','List your group names.']],
+ crontab:['List or edit your simulated schedule. Save installs the table without running any jobs.',['crontab -l','List your own jobs.'],['crontab -e','Edit your own jobs. Remove one line to delete one job.']],
  pwd:['Print the full path of your working directory.',
    ['pwd','Check where you are.']],
  ls:['List names and inspect files. Usage: ls [OPTION] [FILE]…',
@@ -1345,13 +1348,16 @@ function promptGuide(view){
  }
  $('#switchAccount').onclick=()=>{root=!root;parts()}
  parts()
+ renderQuestions(promptQuestions,'prompt-',0)
+}
+function renderQuestions(items,prefix,offset){
  const quiz=$('#promptQuiz')
  quiz.replaceChildren()
- for(const [i,[question,correct,options,reason]] of promptQuestions.entries()){
+ for(const [i,[question,correct,options,reason]] of items.entries()){
    const group=document.createElement('fieldset'),title=document.createElement('legend'),feedback=document.createElement('p')
    title.textContent=(i+1)+'. '+question
    group.append(title)
-   const solved=state.seen.includes(i)
+   const solved=state.seen.includes(offset+i)
    for(const [j,choice] of options.entries()){
      const b=button(group,choice,()=>{
        if(j!==correct){
@@ -1359,8 +1365,9 @@ function promptGuide(view){
          feedback.textContent='Try again. '+reason
          return
        }
-       record('prompt-'+i);progress();render();autoComplete()
-       if(!state.celebrated)$('#promptQuiz').children[state.seen.includes(0)?1:0].querySelector?.('button')?.focus({preventScroll:true})
+       record(prefix+i);progress();render();autoComplete()
+       const next=items.findIndex((_,k)=>!state.seen.includes(offset+k))
+       if(next>=0)$('#promptQuiz').children[next].querySelector?.('button')?.focus({preventScroll:true})
      })
      b.disabled=solved
      if(solved&&j===correct)b.className='correctChoice'
@@ -1371,9 +1378,252 @@ function promptGuide(view){
  }
 }
 
+// The effective and real IDs coincide in this simulated login.
+const identity='uid=1000(rook) gid=1001(harbor) groups=1001(harbor),1010(dispatch)'
+function accountCommand(c,args){
+ if(c==='whoami'){
+   if(args.length)error('Usage: whoami')
+   record('whoami')
+   return 'rook'
+ }
+ if(!args.length){record('id');return identity}
+ const flags={'-u':'1000','-un':'rook','-nu':'rook','-g':'1001','-gn':'harbor','-ng':'harbor','-G':'1001 1010','-Gn':'harbor dispatch','-nG':'harbor dispatch'}
+ if(args.length!==1||!Object.hasOwn(flags,args[0]))error('Try id, id -u, id -g or id -Gn for your account.')
+ return flags[args[0]]
+}
+
+const missionQuizzes=new Map(),newHints=[]
+function quizMission(section,title,brief,tools,goals,commands,hint,syntax,recap,frames,prediction,quiz,setup){
+ const id=missions.length
+ sections[section][1].push(id)
+ const offset=Object.keys(goals).length
+ missionQuizzes.set(id,{quiz,offset})
+ for(const [i,[question]] of quiz.entries())goals[question]=has('answer-'+i)
+ add(title,brief,tools,goals,commands+'\n\nField Guide answers\n'+quiz.map(([,correct,options],i)=>(i+1)+'. '+options[correct]).join('\n'),hint,recap,frames,setup)
+ questions.set(id,prediction)
+ newHints.push(syntax)
+}
+function missionQuiz(view,{quiz,offset}){
+ const ready=state.seen.filter(i=>i<offset).length===offset
+ view.innerHTML='<div class="inspector"><h3>Mission questions</h3>'+(ready?'<div id="promptQuiz"></div>':'<p>Complete the terminal goals first, then come back here to answer.</p>')+'</div>'
+ if(ready)renderQuestions(quiz,'answer-',offset)
+}
+const identityLesson=missions.length
+quizMission(0,'Who am I?','Run whoami and id on separate lines. Use the output to answer four questions in the Field Guide.','whoami id',
+ {'Run whoami':has('whoami'),'Run id without options':has('id')},'whoami\nid',
+ 'Look for pairs of numbers and names. Which label comes before each pair?',
+ 'Type whoami, then id. Compare id -u, id -g and id -Gn with the full line.',
+ 'Your account has a numeric user ID. Groups let several accounts share access. A group name alone does not guarantee permission.',[
+ ['Ask the shell','whoami\nrook','Type whoami and press Enter. It prints the effective username, the account your command acts as. A prompt can be customized. This command checks the account directly.'],
+ ['Read the numbers','id\n'+identity,'Type id. uid means user ID. Linux identifies rook by 1000 here. gid means group ID. The primary group here is harbor, numbered 1001. Your numbers on another machine may differ.'],
+ ['Read the group list','id -Gn\nharbor dispatch','The groups list includes the primary group and any supplementary groups. Rook also belongs to dispatch (1010). Try id -u for just the user number and id -g for the primary group number.']],
+ ['uid=1200(lee) gid=1100(crew)','What would whoami print for this account?','lee','crew','The username is next to uid.'],[
+ ['What did whoami print?',1,['harbor','rook','dispatch'],'whoami prints the effective username.'],
+ ['Which number identifies rook?',2,['1010','1001','1000'],'Look for uid in the full output.'],
+ ['Which is the primary group?',0,['harbor','rook','dispatch'],'gid identifies the primary group.'],
+ ['Which extra group does rook belong to?',1,['root','dispatch','harbor'],'Compare groups with the primary gid.']
+ ])
+sections[0][1].pop()
+sections[0][1].splice(4,0,identityLesson)
+
+// Only parse schedules. Command text is inert and never enters the shell.
+const cronLimits=[[0,59,'minute'],[0,23,'hour'],[1,31,'day of month'],[1,12,'month'],[0,7,'weekday']]
+function cronField(value,index){
+ const [min,max,label]=cronLimits[index],values=new Set()
+ for(const item of value.split(',')){
+   const match=/^(\*|\d{1,2}(?:-\d{1,2})?)(?:\/(\d{1,2}))?$/.exec(item)
+   const invalid=()=>error('Check '+label+' ('+min+'–'+max+'). Use a number, *, list, range or step like */2.')
+   if(!match)invalid()
+   const [,span,stride]=match,step=Number(stride??1)
+   const [start,end=start]=span==='*'?[min,max]:span.split('-').map(Number)
+   if(start<min||end>max||end<start||!step||(stride&&/^\d+$/.test(span)))invalid()
+   for(let n=start;n<=end;n+=step)values.add(index===4&&n===7?0:n)
+ }
+ return [...values].sort((a,b)=>a-b).join(',')
+}
+function cronRows(value){
+ if(value.length>8192)error('Practice tables are limited to 8192 characters.')
+ const rows=[]
+ for(const [i,line] of value.split('\n').entries()){
+   if(!line.trim()||line.trim().startsWith('#'))continue
+   try{
+     const parts=line.trim().split(/\s+/)
+     if(parts.length<6)error('Enter five time fields followed by a command.')
+     const fields=parts.slice(0,5).map(cronField)
+     if(['root','rook'].includes(parts[5]))error('Leave out the username in a personal crontab.')
+     if(!parts[5].startsWith('/'))error('Use a full command path beginning with / in this lab.')
+     const eitherDay=[2,4].every(j=>!parts[j].startsWith('*'))
+     rows.push(JSON.stringify([fields,eitherDay,line.trim().replace(/^(?:\S+\s+){5}/,'')]))
+   }catch(e){error('Line '+(i+1)+' · '+e.message)}
+ }
+ return rows.sort()
+}
+const adminLessons=new Set()
+function cronCommand(c,args,piped){
+ const admin=c==='sudo',owner=admin?'root':'rook'
+ if(admin){
+   if(args[0]!=='crontab'||!adminLessons.has(state.level))error('Permission denied. Only designated cron exercises allow sudo crontab.')
+   args=args.slice(1)
+ }
+ if(args.length!==1||!['-l','-e'].includes(args[0]))error('Use crontab -l or -e. To remove a job, delete its line in the editor. -r would remove the entire table and is disabled here.')
+ state.tables??={rook:'',root:''}
+ if(args[0]==='-l'){
+   record('listed-'+owner)
+   return state.tables[owner]||'no crontab for '+owner
+ }
+ if(piped)error('Open the crontab editor on its own.')
+ editor(owner+' crontab',state.tables[owner],value=>{
+   cronRows(value)
+   state.tables[owner]=value
+   state.events=state.events.filter(e=>e!=='listed-'+owner)
+ })
+ $('#filename').textContent=owner+' crontab · minute hour day-of-month month weekday /command'
+ return ''
+}
+const cronSection=sections.length-1
+sections.splice(cronSection,0,['Cron scheduling',[]])
+const daily='15 7 * * * /usr/bin/echo tide',watchJob='*/20 8-17 * * 1-5 /usr/bin/echo watch'
+const backupJob='0 2 * * * /opt/harbor/backup',logJob='30 3 * * 0 /opt/harbor/archive'
+const schedule=(rook,root='')=>()=>{state.tables={rook,root}}
+quizMission(cronSection,'Read a personal crontab','List your jobs with crontab -l (lowercase L). Answer two questions in the Field Guide.','crontab',
+ {'List your personal schedule':has('listed-rook')},'crontab -l',
+ 'Start with the first two numbers. Read the hour before the minute when saying the time.',
+ 'crontab -l shows the table. A line beginning with # is a comment.',
+ 'Cron checks scheduled commands each minute. The personal table runs as its owner.',[
+ ['Meet cron','crontab -l','Cron is a background service that starts jobs on a schedule. A crontab is the list of jobs. Each active line describes one schedule and one command. The lab stores text only. No jobs actually run.'],
+ ['Five time fields','minute hour day-of-month month weekday command\n30     6    *            *     *       /usr/bin/echo dawn','Read times on a 24-hour clock in the scheduler’s timezone. 30 6 means 06:30. A star matches every allowed value. Use minutes 0–59, hours 0–23, dates 1–31, months 1–12 and weekdays 0–7 (Sunday 0 or 7).'],
+ ['Find the command',daily,'Everything after the five fields belongs to the command. A line starting with # is a comment. The example prints the word tide when scheduled on a real machine.']],
+ ['5 14 * * * /usr/bin/echo bell','When does this run?','14:05 daily','05:14 daily','Minutes come first.'],[
+ ['When does tide run?',1,['15:07 daily','07:15 daily','Every 15 minutes'],'The minute is 15 and the hour is 7.'],
+ ['How many active jobs did you see?',0,['One','Two','Three'],'The line starting with # is inactive.']
+ ],schedule('# 0 9 * * * /usr/bin/echo old\n'+daily))
+quizMission(cronSection,'Decode a repeating schedule','List the watch job. Work out which minutes and days it covers, then answer in the Field Guide.','crontab',
+ {'Inspect the watch schedule':has('listed-rook')},'crontab -l',
+ 'Expand the minutes for just one hour. Include both ends of the hour range.',
+ '*/15 in minutes means 0,15,30,45. A range like 2-4 includes 2, 3 and 4.',
+ 'Steps restart inside each field. A weekday range and an hour range can limit the same job.',[
+ ['Lists, ranges and steps','0,30 9-11 * * 1,3,5 /usr/bin/echo check','Commas list choices. A dash includes both ends. This runs at :00 and :30 from 09 through 11 on Monday, Wednesday and Friday. Monday is 1.'],
+ ['Count from zero',watchJob,'*/20 in minutes starts at zero and advances by 20 within each hour. The last hour in 8-17 includes all its matching minutes.'],
+ ['Two day fields','0 8 1 * 1 /usr/bin/echo notice','In this common Linux cron format, when both day fields are restricted as shown, either can match. This runs on the first of each month and every Monday. Keep one day field as * for a simple schedule.']],
+ ['*/15 * * * * /usr/bin/echo bell','How many times per hour?','Four','Fifteen','The matching minutes are 0, 15, 30 and 45.'],[
+ ['Which days are covered?',2,['Every day','Weekends','Monday through Friday'],'Weekday 1 is Monday and 5 is Friday.'],
+ ['When is the last Friday run?',1,['17:00','17:40','18:00'],'17 is included and 40 is the last matching minute.']
+ ],schedule(watchJob))
+function sameSchedule(actual,expected){
+ return JSON.stringify(cronRows(actual))===JSON.stringify(cronRows(expected))
+}
+function editSchedule(title,task,owner,initial,expected,other,hint,syntax,recap,frames,quiz){
+ const root=owner==='root',otherOwner=root?'rook':'root',prefix=root?'sudo ':''
+ const id=missions.length
+ if(root)adminLessons.add(id)
+ const systemSample=root&&frames
+ const setup=()=>{
+   state.tables=root?{rook:other,root:initial}:{rook:initial,root:other}
+   if(systemSample){
+     files['/etc'].push('crontab')
+     files['/etc/crontab']='0 6 * * * rook /usr/bin/echo start\n0 5 * * * root /opt/harbor/check'
+   }
+ }
+ const goals={
+   ['Save the requested '+owner+' jobs']:()=>sameSchedule(state.tables[owner],expected),
+   ['Keep the '+otherOwner+' schedule intact']:()=>sameSchedule(state.tables[otherOwner],other),
+   ['List the saved '+owner+' table']:has('listed-'+owner)
+ }
+ if(root)goals['Inspect rook’s table too']=has('listed-rook')
+ if(systemSample)goals['Read /etc/crontab with cat']=has('system-table')
+ const answer=(systemSample?'cat /etc/crontab\n':'')+(root?'crontab -l\nsudo crontab -l\n':'')+prefix+'crontab -e\n\n'+expected+'\n\n'+prefix+'crontab -l'
+ const args=[title,task+' List the saved table to verify it.','crontab',goals,answer,hint,recap]
+ if(frames){
+   sections[cronSection][1].push(id)
+   add(...args,frames,setup)
+   questions.set(id,quiz)
+ }else review(cronSection,...args,setup)
+ newHints.push(syntax)
+}
+editSchedule('Add a morning job','Keep tide. Add /usr/bin/echo ready at 08:30 every weekday to your own table.','rook',daily,daily+'\n30 8 * * 1-5 /usr/bin/echo ready','',
+ 'Add a second line. The date and month can both stay open.',
+ 'crontab -e opens the editor. Add MIN HOUR * * FIRST-LAST /full/path argument. Save, then use crontab -l.',
+ 'Saving installs the whole edited table. Listing it checks that both jobs survived.',[
+ ['Open and append','crontab -l\ncrontab -e','Read your current jobs first. In the editor, move to the end and add a new line. Keep the other jobs. Use Cancel to discard a draft.'],
+ ['Save and check','45 9 * * 1-5 /usr/bin/echo open\ncrontab -l','Only the first line is a sample job, for 09:45 on weekdays. Use full program paths because cron may have a different search path than your terminal. Save, then run the second line in the terminal.']],
+ ['crontab -e → Cancel','What happens to the old jobs?','They stay','They disappear','Cancel discards only your draft.'])
+editSchedule('Retire one job','Remove the watch job from your table. Keep tide running at its original time.','rook',watchJob+'\n'+daily,daily,'',
+ 'Identify the command at the end of each line. Only one should remain active.',
+ 'crontab -e → delete the watch line → Save → crontab -l.',
+ 'Remove a single entry in the editor. Check that the other jobs are still scheduled.',[
+ ['Disable or delete','crontab -e','Put # at the start of a line to pause a job while keeping a note. Delete the entire line to remove it permanently. This exercise checks active jobs.'],
+ ['Protect other jobs','crontab -l','On a real machine crontab -r removes the whole personal table and may do so without asking. It is disabled here. Use the editor for a single job, then list what remains.']],
+ ['# 30 8 * * * /usr/bin/echo test','Will this run?','No','Yes','A leading # disables the line.'])
+editSchedule('Separate rook and root','List both personal tables. Move only root’s backup to 04:15 daily. Keep the archive and rook’s jobs unchanged.','root',backupJob+'\n'+logJob,'15 4 * * * /opt/harbor/backup\n'+logJob,daily,
+ 'Check the account shown in the editor. Root has its own personal table.',
+ 'Use crontab -l and sudo crontab -l. Open sudo crontab -e, edit only the first two fields of backup, save and list root’s table again.',
+ 'Root’s personal schedule has the same five fields as yours. The system table adds an account field.',[
+ ['Compare personal tables','crontab -l\nsudo crontab -l','The first lists rook’s jobs. The second requests administrator permission to list root’s jobs. This lab grants that permission only for the root lesson and review. Your shell remains rook.'],
+ ['Edit the correct account','crontab -e\nsudo crontab -e','Use the first for rook and the second for root. Neither personal table takes a username. Check the editor label before saving. Root jobs have broad privileges. Prefer a regular account when possible.'],
+ ['Read a system table','cat /etc/crontab\n0 6 * * * rook /usr/bin/echo start','Try the first line here. In /etc/crontab and files in /etc/cron.d, the field after weekday names the account. The example runs as rook. This is a separate, read-only sample.']],
+ ['0 3 * * * rook /opt/harbor/check','Which format includes the account?','System table','Personal table','A personal table already has an owner.'])
+editSchedule('Reschedule maintenance','Inspect both tables. In root’s table remove archive and change backup to 01:05 on Sundays only. Preserve rook’s jobs.','root',logJob+'\n'+backupJob,'5 1 * * 0 /opt/harbor/backup',watchJob,
+ 'Check the account, then check the weekday. Sunday has two numeric names.',
+ 'List both tables. Use sudo crontab -e, save one job with MIN HOUR * * WEEKDAY and verify with sudo crontab -l.',
+ 'Check the owner, schedule and command separately before saving a privileged job.')
+
+// Offline incident records. Never set special bits or execute a listed program.
+const auditIds=new Set()
+function audit(title,task,tools,goals,answer,hint,syntax,recap,inputs,draft){
+ const id=missions.length
+ auditIds.add(id)
+ sections.at(-1)[1].splice(-1,0,id)
+ newHints.push(syntax)
+ add(title,task,tools,{...goals,'Keep the evidence intact':()=>Object.entries(inputs).every(([file,data])=>text(file)===data)},answer,hint,recap,[],()=>{
+   for(const [file,data] of Object.entries(inputs))put(file,data)
+   if(draft)put('plan.txt',draft)
+ })
+}
+function reportSet(file,expected){
+ return ()=>{
+   const body=text(file)
+   if(typeof body!=='string')return false
+   const rows=body.trim().split('\n').map(s=>s.trim())
+   return rows.length===expected.length&&expected.every(s=>rows.includes(s))
+ }
+}
+const binaryInventory=lines(64,i=>({
+  4:'4755|root|passwd',11:'4755|root|find',18:'2755|root|sort',24:'4755|rook|cut',
+  33:'4711|root|bash',41:'0755|root|grep',54:'6755|root|awk',61:'1755|root|cat'
+ }[i]||'0755|root|sensor-'+pad(i))).join('\n')
+audit('Unexpected setuid programs',
+ 'Read policy.txt and binaries.txt (mode|owner|program). Report every unapproved root-owned setuid binary in flags.txt, one program name per line. Include combined special bits.','cat grep cut sort',
+ {'Flag only the unapproved names':reportSet('flags.txt',['find','bash','awk'])},
+ "cat policy.txt\ngrep -E '^[4567]...\\|root\\|' binaries.txt | cut -d '|' -f 3 | grep -v '^passwd$' > flags.txt",
+ 'The first digit is a sum. A program can have both setuid and setgid.',
+ "Match the leading digit and owner with grep -E. Escape literal bars. Use cut -d '|' -f 3 for names and grep -v to exclude an approved name.",
+ 'Setuid can give a binary its owner’s effective user ID. General tools that accept commands or programs deserve review. Some drop privileges. A mode alone does not prove compromise. Verify the package baseline and have an administrator remove unauthorized bits.',
+ {'policy.txt':'Only passwd is approved here for root setuid. All entries are binaries. The leading digit adds 4 for setuid, 2 for setgid and 1 for sticky. Review root-owned entries that include 4.','binaries.txt':binaryInventory})
+const runs=lines(60,i=>'0 '+i%24+' * * * '+(i%5===0?'rook':'root')+' /opt/shift/job-'+pad(i)).join('\n')
+const access=lines(60,i=>({
+  7:'root dispatch 775',15:'root harbor 775',22:'root ops 775',29:'rook ops 755',
+  38:'root ops 757',45:'rook harbor 755',51:'root harbor 755'
+ }[i]||'root root 755')+' /opt/shift/job-'+pad(i)).join('\n')
+audit('Who can change the night shift?',
+ 'Run id. Cross-check system.tab with access.txt (owner group mode path). Save only the paths of root jobs whose files rook can write in risk.txt, one per line. Assume ordinary mode bits and protected directories.','id cat grep awk echo',
+ {'Inspect your memberships':has('id'),'Report exactly the writable root targets':reportSet('risk.txt',['/opt/shift/job-07','/opt/shift/job-29','/opt/shift/job-38'])},
+ "id\ngrep ' root ' system.tab\ngrep -v '^root root 755 ' access.txt\necho /opt/shift/job-07 > risk.txt\necho /opt/shift/job-29 >> risk.txt\necho /opt/shift/job-38 >> risk.txt",
+ 'First narrow the schedule to root jobs. For each file choose exactly one permission class. Check owner first, then group membership, then other.',
+ "Use grep ' root ' system.tab. Compare the last field with access.txt. Write digits are 2, 3, 6 and 7. Use > once and >> to append.",
+ 'A writable program can change what a privileged job does. Pause the affected job, verify the contents against a trusted copy and secure both the file and its parent directories before restarting.',
+ {'system.tab':runs,'access.txt':access})
+audit('Repair the maintenance plan',
+ 'Read baseline.txt. Fix the proposed modes in plan.txt using the editor. Preserve each name and owner. Remove unexpected special bits and unsafe write access while keeping required execution. These are proposed changes only.','cat nano',
+ {'Submit a least-privilege plan':reportSet('plan.txt',['find root root 0755','bash root root 0755','awk root root 0755','backup root dispatch 0750','passwd root root 4755'])},
+ 'nano plan.txt\n\nfind root root 0755\nbash root root 0755\nawk root root 0755\nbackup root dispatch 0750\npasswd root root 4755\n\ncat plan.txt',
+ 'Use the local policy. Clearing setuid everywhere would break one approved exception. Backup has different requirements for other users.',
+ 'Use nano plan.txt. The four digits mean special, owner, group and other. Read plus execute is 5. Use 0 for no access.',
+ 'Restore known-good files and follow a verified baseline. A privileged job needs a trusted owner and protected path. Keep only the access each role needs.',
+ {'baseline.txt':'Format is name owner group mode. Use four digits. Only passwd needs setuid. No other special bits. Owners need rwx. Groups need r-x. Others need r-x except on backup, where they get no access. Backup runs as root. Keep the verified owners and groups.'},'find root root 4755\nbash root root 4755\nawk root root 6755\nbackup root dispatch 0777\npasswd root root 4755')
+
 const courseOrder=sections.flatMap(([,group])=>group)
 const missionNumber=i=>pad(courseOrder.indexOf(i)+1)
-const isPuzzle=i=>i>=33&&i<=40
+const isPuzzle=i=>(i>=33&&i<=40)||auditIds.has(i)
 
 let state={level:courseOrder[0],done:[],seen:[],cwd:home,free:[]}
 function path(s){return walk(s,state.cwd)}
@@ -1397,7 +1647,7 @@ function record(k){if(!state.events.includes(k))state.events.push(k)}
 function progress(){state.seen=[];(state.level===-1?Object.values(rangeSession.current.goals):checks[state.level]).forEach((test,i)=>{if(test())state.seen.push(i)})}
 function reset(l,setup=fixtures[l]){
  files=JSON.parse(JSON.stringify(initial))
- Object.assign(state,{level:l,celebrated:false,cwd:home,seen:[],events:[],modes:{},links:{},ids:{},counter:200,child:false,pid:0,until:0,vars:{},gateRoutes:null,password:false,step:0,files})
+ Object.assign(state,{level:l,celebrated:false,cwd:home,seen:[],events:[],modes:{},links:{},ids:{},counter:200,child:false,pid:0,until:0,vars:{},tables:{rook:"",root:""},gateRoutes:null,password:false,step:0,files})
  warning='';trace=[]
  files['/etc'].push('os-release');files['/etc/os-release']='NAME="Neon Harbor"\nVERSION_ID=1'
  setup();ensureIds();progress()
@@ -1531,7 +1781,7 @@ function run(line){
      }else args.push(...expand(a))
    }
    if(args.length>512)error('Too many arguments for the simulator.')
-   if(parts.length>1&&!['cat','grep','pwd','ls','help','tee','cut','sort','head','tail','wc','uniq','echo','printf','./check-in.sh','file','find','du','awk','bash','./ready.sh','./morning.sh','stat','uname','ps','ss','ip','df','gzip','diff','sed','ssh-keygen'].includes(c))error('Unsupported pipeline stage: '+c)
+   if(parts.length>1&&!['whoami','id','crontab','sudo','cat','grep','pwd','ls','help','tee','cut','sort','head','tail','wc','uniq','echo','printf','./check-in.sh','file','find','du','awk','bash','./ready.sh','./morning.sh','stat','uname','ps','ss','ip','df','gzip','diff','sed','ssh-keygen'].includes(c))error('Unsupported pipeline stage: '+c)
    const input=value
    value=execute(c,args,input,stream,parts.length>1||!!out)
    if(state.level===pipeLesson&&c==='head'&&input===arrivals&&args[0]==='-n'&&args.length===2)record('head-pipe')
@@ -1591,6 +1841,8 @@ function execute(c,a,input,stream,piped){
  return topic?(Object.hasOwn(guide,topic)?guide[topic]:'No guide entry.'):Object.keys(guide).join('  ')
  }
  if(c==='man'){if(first==='1'||first==='8')a.shift();if(a[0]==='gunzip')a[0]='gzip';if(a.length>1)error('Usage: man [1] [command]');manuals(a[0]);return ''}
+ if(c==='whoami'||c==='id')return accountCommand(c,a)
+ if(c==='crontab'||c==='sudo')return cronCommand(c,a,piped)
  if(c==='clear')return ''
  if(c==='pwd'){if(state.cwd===home&&has('absolute-return')())record('verified-return');record('pwd');return state.cwd}
  if(c==='cd'){
@@ -1610,6 +1862,7 @@ function execute(c,a,input,stream,piped){
  if(c==='cat'){
  const names=a.filter(x=>x!=='-A'),v=source(names)
  if(state.level===pathLesson&&state.cwd===abs('inbox')&&names.some(n=>p(n)===abs('inbox/dispatch.log')))record('path-log')
+ if(names.some(n=>p(n)==='/etc/crontab'))record('system-table')
  if(names.length){stream.file=p(names[0]);stream.filtered=false}
  for(const n of names){
  const event={'supplies/handoff.txt':'handoff','docks/pier-07/.radio':'radio','docks/pier-07/.dispatch/morning-handoff.txt':'morning','delivery-note.txt':'read-note','receipt.txt':'unsealed','sockets.txt':'sockets'}[p(n).slice(home.length+1)]
@@ -2168,6 +2421,7 @@ function restore(i){
  try{
  const saved=JSON.parse(localStorage.getItem(savedKey(i)))
  if(saved?.level===i&&Array.isArray(saved.files?.[saved.cwd])){
+ saved.tables??={rook:'',root:''}
  Object.assign(state,saved,{done,free});files=state.files
  // Keep existing reports intact when updating the simulated system label.
  if(files['/etc/hostname']==='neon-harbor'){
@@ -2570,7 +2824,8 @@ const syntaxHints=[
  'Use curl -o with a file:/// URL. From ss -lnt choose the port after 127.0.0.1 and append it.',
  'Use chmod u+x before piping cat FILE into ./SCRIPT. Apply sort -u to the file it writes.',
  R`Use two sed -e rules for \r$ and \t|. Check the saved rows, then filter, extract the ID and sort -u.`,
- 'Read user@host:directory and then the final symbol. Compare $ with # in the root example.'
+ 'Read user@host:directory and then the final symbol. Compare $ with # in the root example.',
+ ...newHints
 ]
 const firstSteps=[
  ['The prompt shortens your location to ~. Ask the shell for the full path.', 'Try pwd by itself. It prints the path without changing folders.'],
@@ -2607,6 +2862,8 @@ function errorTip(message,line){
 }
 
 const options={
+ id:{u:'Print the effective user ID.',g:'Print the effective group ID.',G:'List all group IDs.',n:'Use names instead of numbers.'},
+ crontab:{l:'List the current schedule.',e:'Open the schedule in the editor.'},
  grep:{i:'Ignore uppercase and lowercase differences.',v:'Keep nonmatching lines.',E:'Use extended regular expressions.',F:'Treat the pattern as literal text.',x:'Match the entire line.',n:'Show original line numbers.',c:'Count matching lines.',r:'Search directories recursively.',l:'List matching filenames.'},
  ls:{a:'Include hidden names.',l:'Show a long listing.',i:'Show inode numbers.',d:'Inspect the directory itself.'},
  sort:{n:'Compare numeric values.',u:'Keep one of each distinct value.'},cat:{A:'Show invisible characters.'},
@@ -2627,9 +2884,10 @@ function explainParts(line){
      meaning=target==='append'?'Append output after existing text.':'Create or replace a file with this output.'
    }else if(!command){
      command=token;position=0
-     meaning=entries[token]?.[0]??(token.includes('=')?'Assign a value to a shell variable.':'Run this program from a path.')
+     meaning=token==='sudo'?'Request administrator access for the next command. This lab only allows selected crontab operations.':entries[token]?.[0]??(token.includes('=')?'Assign a value to a shell variable.':'Run this program from a path.')
    }else if(target){meaning='Destination file. The redirect will '+target+' its contents.';target=''}
    else if(token==='2'&&tokens[i+1]==='>'&&line.includes('2>'))meaning='The 2 next to > selects standard error.'
+   else if(command==='sudo'&&token==='crontab'){command=token;meaning='Work with root’s personal schedule.'}
    else if(command==='find'&&token.startsWith('-')){
      meaning=({'-name':'Match the final name with a quoted pattern.', '-iname':'Match a name regardless of case.', '-type':'Limit matches to the following kind of entry.', '-mindepth':'Skip entries shallower than this depth.', '-path':'Match a glob against the full path.', '-ipath':'Match a full path ignoring case.', '-maxdepth':'Limit the depth below the starting path.'})[token]||'A search test.'
    }
@@ -2782,7 +3040,7 @@ const extraPractice=[
 const rangeTopics=sections
  .map(([label,ids])=>[label,ids.filter(id=>lessons[id].length).map(id=>predictions[id])])
  .filter(([,cards])=>cards.length)
- .map(([label,cards],i)=>[label,[...cards,...extraPractice[i]]])
+ .map(([label,cards],i)=>[label,[...cards,...(extraPractice[i]??[])]])
 const selectedTopics=new Set()
 function shuffled(items){
  const a=items.slice()
@@ -3145,6 +3403,18 @@ function makeDrill(topic,variant){
    d.editor=script
    break
  }
+ case 11:{
+   const minute=randomInt(1,59),hour=randomInt(1,23)
+   const job=minute+' '+hour+' * * * /usr/bin/echo '+tag
+   const expected=variant?daily:daily+'\n'+job
+   d=drill(variant?'Remove an obsolete job':'Schedule a daily reminder',
+    (variant?'Remove the '+tag+' job.':'Add /usr/bin/echo '+tag+' daily at '+pad(hour)+':'+pad(minute)+'.')+' Keep tide. List your saved table.',
+    'crontab','Only change the requested job.','Use crontab -e, save five time fields and a command per job, then crontab -l.',
+    'crontab -e\n\n'+expected+'\n\ncrontab -l',schedule(variant?job+'\n'+daily:daily),
+    {'Save the correct active jobs':()=>sameSchedule(state.tables.rook,expected),'Verify with a listing':has('listed-rook')})
+   d.editor='crontab'
+   break
+ }
  default:throw new RangeError('Unknown practice topic')
  }
  return {...d,topic,variant}
@@ -3373,8 +3643,7 @@ function playRound(deck){
 }
 
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-function editor(file){
- const contents=files[file]===undefined?'':read(file)
+function editor(file,contents=files[file]===undefined?'':read(file),commit=value=>write(file,value)){
  openPanel('Practice editor','<small id="filename"></small><div class="row tools"><input id="query" type="search" placeholder="Find text" aria-label="Find text"><button id="locate">Find</button></div><textarea id="code" autocorrect="off" spellcheck="false" autocapitalize="off" aria-label="File contents"></textarea><small id="editStatus"></small><div class="row"><button id="cancel">Cancel</button><button id="save" class="push primary">Save</button></div>')
  $('#filename').textContent=file
  const area=$('#code')
@@ -3390,7 +3659,7 @@ function editor(file){
  }
  $('#cancel').onclick=()=>modal.close()
  $('#save').onclick=()=>{
- try{write(file,area.value.replace(/\n$/,''));progress();modal.close();render();print('Saved '+base(file),'muted');autoComplete()}
+ try{commit(area.value.replace(/\n$/,''));progress();modal.close();render();print('Saved '+base(file),'muted');autoComplete()}
  catch(e){$('#editStatus').textContent=e.message}
  }
  area.focus()
@@ -3534,6 +3803,8 @@ function lesson(){
  const ribbon=(items)=>'<div class="flow">'+items.map(x=>'<span>'+esc(x)+'</span>').join('<b>→</b>')+'</div>'
  if(l===promptLesson){
  promptGuide(view)
+ }else if(missionQuizzes.has(l)){
+ missionQuiz(view,missionQuizzes.get(l))
  }else if(experiments.has(l)){
  patternPreview(view,l)
  }else if(l===pathLesson){
@@ -3679,9 +3950,9 @@ $('#solution').onclick=()=>{
  function answer(){if(!state.free.includes(l)&&!state.done.includes(l))state.free.push(l)
  render()
  if(l===promptLesson)return openPanel('Prompt answers','<pre>'+esc(missions[l][5])+'</pre><p>'+esc(missions[l][6])+'</p>')
- const script=l>=28&&l<=32
+ const script=l>=28&&l<=32||missions[l][5].includes('\n\n')&&!missionQuizzes.has(l)
  const parts=missions[l][5].split('\n\n')
- openPanel('Walkthrough','<p>From a fresh workspace, start in your home folder.</p>'+parts.map((v,i)=>(script?'<small>'+['Open the editor','Replace the file and save','Run in the terminal'][i]+'</small>':'')+'<pre>'+esc(v)+'</pre>').join('')+(l===2?'<p>Alternate search</p><pre>cat dispatch.log | grep WARN</pre>':''))
+ openPanel('Walkthrough','<p>From a fresh workspace, start in your home folder.</p>'+parts.map((v,i)=>(script?'<small>'+['Run in the terminal to open the editor','Save this content in the editor','Run in the terminal'][i]+'</small>':'')+'<pre>'+esc(v)+'</pre>').join('')+(l===2?'<p>Alternate search</p><pre>cat dispatch.log | grep WARN</pre>':''))
  }
  if(state.free.includes(l)||state.done.includes(l))return answer()
  openPanel('Reveal the solution?','<p>This mission will earn 0 XP. You can still complete it and move on.</p>')
