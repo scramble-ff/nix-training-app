@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" data-theme="classic"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; connect-src 'none'; worker-src 'none'; img-src data:; script-src 'sha256-NfMxNmzXIXSTG9213l1VGbGbCyuwqY3ruDgR0FsaR88=' 'sha256-D6x7OvdFbGQ6BD0oChKD7VXDyibdhavD/+mSEVP6bhY=' 'sha256-Ix8Rj0FRP5hDkq7TlthlOfbnNX0K8GRjzubNYuxv6yk='; script-src-attr 'none'; style-src 'sha256-KUakR5UXZchWjvouHhgb6n2Px7MPjdQroOJfdzE+Dgk='; style-src-attr 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; connect-src 'none'; worker-src 'none'; img-src data:; script-src 'sha256-0PrM2KopXlVqpzRU/xvVcTj3vTfn3EKdHPHlW4SQ9oQ=' 'sha256-McnXxNfa9xFLcO7wbnrGlQbG1I0d0SYbaFHaNLGZdZg=' 'sha256-Ix8Rj0FRP5hDkq7TlthlOfbnNX0K8GRjzubNYuxv6yk='; script-src-attr 'none'; style-src 'sha256-MCvMWAbURuf6sm5BtbvjUkIza2KXGUbeFoE6rtbOjfo='; style-src-attr 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Beginnix • Neon Harbor OS</title>
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20fill%3D%22%235ef5d3%22%20d%3D%22M5%201h6v2h2v5h1v2h1v3h-3v2H4v-2H1v-3h1V8h1V3h2z%22%2F%3E%3Cpath%20fill%3D%22%23101630%22%20d%3D%22M5%203h6v2h1v7H4V5h1z%22%2F%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M5%205h2v2H5zm4%200h2v2H9zm-3%204h4v1h1v3H5v-3h1z%22%2F%3E%3Cpath%20fill%3D%22%23ffc576%22%20d%3D%22M7%207h2v1H7zm-4%207h4v2H3zm6%200h4v2H9z%22%2F%3E%3C%2Fsvg%3E">
@@ -397,6 +397,12 @@ html[data-theme=samurai] .bar{background:linear-gradient(105deg,#470d15,#171113 
 #practiceWarning{color:var(--mint);margin:6px 0}
 #cmd[type=password]{opacity:0}
 #screen .line:focus-within #prompt:has(+ input[type=password])::after{content:" ▋"}
+#reverseSearch{color:var(--mint);white-space:pre-wrap;overflow-wrap:anywhere;padding:6px 0}
+#terminal .bar #shortcutMenu{color:inherit;background:#0002;box-shadow:none;border:1px solid #ffffff52;font-size:12px;letter-spacing:0;text-transform:none;padding:4px 7px}
+.shortcutList{display:grid;grid-template-columns:auto 1fr;gap:12px 16px;line-height:1.45}
+.shortcutList dd{margin:0;color:var(--body,#d5daec)}
+.shortcutList kbd{display:inline-block;color:var(--mint);font:13px var(--mono);background:var(--well,#090e20);border:1px solid var(--border,#495172);border-radius:5px;padding:4px 6px}
+@media(max-width:500px){.shortcutList{grid-template-columns:1fr;gap:6px}.shortcutList dd{margin-bottom:8px}}
 </style>
 <canvas aria-hidden="true"></canvas>
 <aside id="completion" hidden aria-label="Mission result">
@@ -412,8 +418,8 @@ html[data-theme=samurai] .bar{background:linear-gradient(105deg,#470d15,#171113 
 <strong>BEGINNIX</strong><span> / Neon Harbor OS</span><button id="openIntro" aria-haspopup="dialog">Intro</button><button id="themeButton" aria-haspopup="dialog">Theme</button><em class="push" id="score"></em><span>• Simulator</span><time></time></header>
 
 <main>
-<div id="desk"><section id="terminal"><div class="bar"><i data-icon="Terminal"></i>Terminal <span class="push"></span><button class="bare move" id="terminalUp" aria-label="Move terminal up">↑</button><button class="bare move" id="terminalDown" aria-label="Move terminal down">↓</button><button class="bare" data-hide="terminal" aria-label="Minimize terminal">━</button></div>
-<div id="storageWarning" role="alert" hidden></div><div id="screen"><div id="log" role="log"></div><div id="practiceWarning" role="status" hidden>Use only the fictional password from the lesson. Never enter a real password. Nothing will appear as you type. Press Enter or Run to submit.</div><form class="line"><span id="prompt" class="shellPrompt"></span><input id="cmd" maxlength="4096" aria-label="Terminal command" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="go"></form></div>
+<div id="desk"><section id="terminal"><div class="bar"><i data-icon="Terminal"></i>Terminal <button id="shortcutMenu" class="push" aria-haspopup="dialog">Shortcuts</button><button class="bare move" id="terminalUp" aria-label="Move terminal up">↑</button><button class="bare move" id="terminalDown" aria-label="Move terminal down">↓</button><button class="bare" data-hide="terminal" aria-label="Minimize terminal">━</button></div>
+<div id="storageWarning" role="alert" hidden></div><div id="screen"><div id="log" role="log"></div><div id="practiceWarning" role="status" hidden>Use only the fictional password from the lesson. Never enter a real password. Nothing will appear as you type. Press Enter or Run to submit.</div><div id="reverseSearch" role="status" hidden></div><form class="line"><span id="prompt" class="shellPrompt"></span><input id="cmd" maxlength="4096" aria-label="Terminal command" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="go"></form></div>
 <div id="touch" role="group" aria-label="Terminal shortcuts">
 <button id="pipe" aria-label="Insert pipe">|</button>
 <button id="tab">Tab</button>
@@ -493,7 +499,7 @@ html[data-theme=samurai] .bar{background:linear-gradient(105deg,#470d15,#171113 
   <h2 id="introTitle">Welcome to Neon Harbor, Rook!</h2>
   <p>Learn Linux from your first command or refresh your skills with dispatch puzzles. You’ll find files, search logs and write scripts in a simulator. Practice files and progress stay in this browser. Use fictional data only.</p>
   <dl>
-   <dt><i data-icon="Terminal"></i>Terminal</dt><dd>Type a command and press Enter or tap Run.</dd>
+   <dt><i data-icon="Terminal"></i>Terminal</dt><dd>Type a command and press Enter or tap Run. Open Shortcuts in the terminal bar for keyboard help.</dd>
    <dt><i data-icon="Missions"></i>Missions</dt><dd>Choose a lesson or puzzle on the map.</dd>
    <dt><i data-icon="Files"></i>Files</dt><dd>Preview files and folders without changing them.</dd>
    <dt><i data-icon="Guide"></i>Guide</dt><dd>Look up commands and examples.</dd>
@@ -540,8 +546,8 @@ add('Find your bearings','Welcome to the night shift, Rook. Show your location, 
  ['Know what you can enter','ls supplies    → list its names\ncd supplies    → go inside\npwd            → /home/rook/supplies','Listing a folder lets you look inside without moving. A trailing slash in the live view marks a directory. Try pwd before and after changing folders.'],
  ['Move, then read','cd inbox  →  ~/inbox\ncat dispatch.log\ncd ..     →  ~','cd changes folders. cat prints a text file. Two dots mean the parent folder. Run cd alone to return home. Use ↑ to recall commands.']])
 add('Find the hidden note','At docks/pier-07, list hidden entries and read .radio. Enter the hidden .dispatch folder there. Use Tab to complete the morning handoff filename and read it.','ls cd cat',{
- 'Visit pier-07 and list hidden entries':()=>has('pier')()&&has('hidden')(),'Read the radio settings':has('radio'),'Read the morning handoff':has('morning')},
- 'cd docks/pier-07\nls --help\nls -a\ncat .radio\ncd .dispatch\nls\ncat morning-handoff.txt','A plain listing leaves out names starting with a dot. Check for hidden entries again inside the pier.','Hidden names are omitted from ordinary listings. A leading dot does not restrict access.',[
+ 'Visit pier-07 and list hidden entries':()=>has('pier')()&&has('hidden')(),'Read the radio settings':has('radio'),'Find the hidden directory in pier-07 and read the morning handoff inside':has('morning')},
+ 'cd docks/pier-07\nls --help\nls -a\ncat .radio\ncd .dispatch\nls\ncat morning-handoff.txt','The radio is only one of the hidden entries in pier-07. Look for a dot name whose long listing starts with d. What might be inside that directory?','Hidden names are omitted from ordinary listings. A leading dot does not restrict access.',[
  ['Options change behavior','ls     →  map\nls -a  →  .  ..  .key  map','Read ls --help. Usage shows the command shape. Square brackets mark optional parts. -a includes dot names. A single dot means here.'],
  ['Complete a name','cat mor  +  Tab\n        ↓\ncat morning-handoff.txt','Type cat, a space and a unique prefix. Press Tab on your keyboard or touch toolbar. Several matches? Add another letter.'],
  ['Combine short options','ls -l     details\nls -a     include hidden names\nls -la    both, just like ls -al','Try both combinations inside pier-07. Read the permissions using TUGO below. Type uses one character. User, Group and Other each use three. The total line reports allocated space in blocks.']],()=>{
@@ -577,7 +583,7 @@ add('Select the route sheets','Copy the 18 names beginning with route and ending
  ['Escape a space',R`ls night\ shift
 ls "night shift"`,'The backslash tells the shell to treat the next space as part of the name. Both examples address the same folder.'],
  ['Many matches','ls "night shift"/box*.txt\n  box1.txt   ✓\n  box2.log   ×','An unquoted * matches any number of characters in one name. Preview your pattern with ls, then use cp with an existing destination directory last.']],()=>{mkdir('selected');for(let i=1;i<=68;i++)put(route(i),'Sheet '+i)})
-add('Write and append a report','Write Shift opened on line one of shift-report.txt. In a second command append Parcel received. Use echo and inspect both lines.','echo cat',{
+add('Write and append a report','Write "Shift opened" on line one of shift-report.txt. In a second command append "Parcel received" on line two. Use echo, then inspect both lines. The quotation marks are not part of the saved text.','echo cat',{
  'Write the two lines in order':eq('shift-report.txt','Shift opened\nParcel received'),'Append to the report':has('append')},
  R`echo 'Shift opened' > shift-report.txt
 echo 'Parcel received' >> shift-report.txt`,'Check the file after each write. If the first line disappears, inspect the second redirect.','The shell handles redirection. The program writes the same output either way.',[
@@ -589,14 +595,14 @@ echo B >> demo
 cat demo
 A
 B`,'Try these commands separately. > creates or replaces a file. >> appends. Repeat the first line and inspect what survived.']])
-add('Separate output and errors','Run ./check-in.sh. In one run, keep the station status visible and save it to reception.txt. Send only the warning to problems.txt.','chmod cat echo tee',{
+add('Separate output and errors','The > operator is short for 1> (stdout). Use 2> for stderr. In one run of ./check-in.sh, show the status and save it to reception.txt. Send only the warning to problems.txt.','chmod cat echo tee',{
  'Save the status and display it with tee':()=>has('tee')()&&text('reception.txt')==='Station online','Catch the warning separately':eq('problems.txt','WARNING: Parcel label missing')},
- 'chmod u+x check-in.sh\n./check-in.sh 2> problems.txt | tee reception.txt','First separate the warning. Only the normal status should reach the command that copies it.','Stream 1 carries the status. Stream 2 carries the warning. The pipe forwards stream 1 by default.',[
+ 'chmod u+x check-in.sh\n./check-in.sh 2> problems.txt | tee reception.txt','First separate the warning. Only the normal status should reach the command that copies it.','The missing number in > is 1. Both > and 1> redirect stdout. Use 2> for stderr. The pipe carries stdout to tee.',[
  ['Run the gate check','chmod u+x check-in.sh\n./check-in.sh','chmod changes permissions. u means owner, + adds and x means execute. ./ tells the shell to run a file in this directory. The warning is intentional. chmod +x works too and adds execute access for all three classes here.'],
- ['Two paths, one screen','1  stdout ──► Station online\n2  stderr ──► WARNING: Parcel label missing','Programs can send normal results to standard output and warnings to standard error. Both appear together on a terminal. The script chooses the stream. The color is a visual cue.'],
- ['Predict the destination','>    selects 1 by default\n2>   selects 2 explicitly\n|    forwards 1 to another program','Run each experiment on the next pages. Compare the green and red routes after each command. Reading a demo file with cat leaves your last gate diagram in place.'],
- ['Save normal output','./check-in.sh > status-demo.txt\n1 ──► status-demo.txt\n2 ──► screen','Only the warning stays visible. Use cat status-demo.txt to read the saved status.'],
- ['Save the warning','./check-in.sh 2> warning-demo.txt\n1 ──► screen\n2 ──► warning-demo.txt','The 2 selects stderr. Keep 2 and > together. Try this and compare both demo files.'],
+ ['Two paths, one screen','1  stdout ──► Station online\n2  stderr ──► WARNING: Parcel label missing','Linux gives each stream a number called a file descriptor. 1 is standard output (stdout), where the script sends its status. 2 is standard error (stderr), where it sends the warning. Both go to your screen until you redirect them.'],
+ ['The hidden 1 in >','>  = 1>  → stdout (normal output)\n     2>  → stderr (warnings and errors)\n     |   → stdout to the next command','When you wrote your shift report, > selected stream 1 automatically. Writing 1> makes that choice visible. Keep the digit against the arrow. With a space, echo 1 > demo.txt writes the number 1 into the file.'],
+ ['Compare > with 1>','./check-in.sh > short.txt\n./check-in.sh 1> explicit.txt\ncat short.txt explicit.txt','Run each line. Both files should say Station online, so cat prints the same line twice. Both runs leave the warning on screen because neither redirected stream 2. Follow the two routes below.'],
+ ['Save the warning','./check-in.sh 2> warning-demo.txt\n1 ──► screen\n2 ──► warning-demo.txt','Change the 1 to a 2 and watch the routes swap. Now stdout stays on screen. Run cat warning-demo.txt to see only stderr. Keep 2 and > together.'],
  ['Split the remaining stream',R`echo Open | tee gate.txt
              ├─► screen
              └─► gate.txt`,'tee displays its input and writes a copy. Place the warning redirect on the gate command before the pipe so tee receives just the normal status.']],()=>put('check-in.sh',R`#!/bin/bash
@@ -942,7 +948,7 @@ const entries={
  rmdir:['Remove empty directories. Hidden files also count as contents.',
    ['rmdir scratch','Remove an empty directory.']],
  echo:['Print arguments on a line. Quotes keep words and spaces together.',
-   ["echo 'Gate open'",'Display a short message.'],["echo 'First' > note.txt",'Create or replace a file.'],
+   ["echo 'Gate open'",'Display a short message.'],["echo 'First' > note.txt",'Create or replace a file with stdout (stream 1).'],["echo 'First' 1> note.txt",'Write stdout explicitly. This is identical to >.'],
    ["echo 'Next' >> note.txt",'Append a line.'],[R`echo -e 'A\nB'`,'Interpret a newline in Bash.']],
  printf:['Use a format string to control spacing, numbers and line breaks.',
    [R`printf '%s\n' red blue`,'Print one string per line.'],
@@ -1169,7 +1175,7 @@ exercise('Keep a name together','Copy night shift/dock | 7.txt to ticket.txt. Ke
  ['Count the arguments',"ls 'night shift'\n→ dock | 7.txt","A command takes pieces of information called arguments. An unquoted space starts another argument. Single quotes keep everything inside literal. Try listing this folder."],
  ['Escape one character',R`ls night\ shift
 ls "night shift"`,'A backslash protects the next character. Double quotes also keep spaces together, but allow variables such as $HOME to expand.'],
- ['Protect punctuation',"cat 'night shift/dock | 7.txt'","Outside quotes, | joins commands and > sends output to a file. Here the bar belongs to the name. Quote the entire source path, then give cp a separate destination."]],
+ ['Protect punctuation',"cat 'night shift/dock | 7.txt'","Outside quotes, | joins commands and > sends output to a file. Here the bar belongs to the name. Try typing cp ni, press Tab, type do and press Tab again. The shell escapes both spaces and the bar. Add the destination last."]],
  ()=>put('night shift/dock | 7.txt','West gate'),["cat 'a | b'","How many filenames?",'One','Two','The quoted bar stays inside the filename.'])
 
 const pipeLesson=missions.length
@@ -1179,7 +1185,7 @@ exercise('Follow a stream','Read arrivals.txt. Use a pipe to send its contents t
  'cat arrivals.txt | head -n 4 > first.txt','Try just the left side before adding a pipe.','The shell connects the first command’s normal output to the second command’s input.',[
  ['Meet the streams','0  stdin   → command\n1  stdout  ← results\n2  stderr  ← warnings','Programs can read standard input and produce two separate streams. Results and warnings usually appear together on screen. A pipe carries standard output.'],
  ['Read a few rows','cat arrivals.txt | head -n 2\nArrival 01\nArrival 02','cat prints the file. The bar sends those lines to head. The -n option tells head how many lines to keep. Open the pipeline view below the prompt to compare stages.'],
- ['Choose a destination','cat arrivals.txt | head -n 2 > demo.txt\ncat demo.txt','A final > writes results to a file. Use 2> after a command to collect its warnings separately. Here the data has no warnings.']],
+ ['Choose a destination','cat arrivals.txt | head -n 2 > demo.txt\ncat demo.txt','A final > is short for 1>. The 1 means standard output (stdout). Try both spellings and compare demo.txt. Warnings use a different stream, number 2.']],
  ()=>put('arrivals.txt',arrivals),['cat list | head -n 3\nlist contains 10 rows','How many rows reach the screen?','3','10','Only the output from head reaches the screen.'])
 
 const sortLesson=missions.length
@@ -1728,11 +1734,12 @@ function pipeline(line){
    else if(ch==="'"||ch==='"'){quote=ch;started=true}
    else if(ch==='|'){finish();parts.at(-1).source=line.slice(start,i).trim();start=i+1;parts.push([])}
    else if(ch==='>'){
-     const err=word==='2'&&line[i-1]==='2'
-     if(err){word='';started=false}
+     // Only an adjacent, unquoted descriptor selects a stream. Keep "1 >" as data.
+     const fd=(word==='1'||word==='2')&&line[i-1]===word&&/^[\s|]?$/.test(line[i-2]||'')?word:''
+     if(fd){word='';started=false}
      finish()
      const append=line[i+1]==='>'
-     parts.at(-1).push(err?'2>':append?'>>':'>')
+     parts.at(-1).push(fd==='2'?(append?'2>>':'2>'):append?'>>':'>')
      if(append)i++
    }else if(/\s/.test(ch))finish()
    else{word+=ch;started=true}
@@ -1810,13 +1817,13 @@ function executeLine(line){
      state.vars[name]=v
      progress();return ''
    }
-   let out,err,append=false
+   let out,err,append=false,appendError=false
    for(let j=0;j<raw.length;j++){
      const a=raw[j]
-     if(['>','>>','2>'].includes(a)){
+     if(['>','>>','2>','2>>'].includes(a)){
        if(!raw[j+1])error('Add a destination after '+a)
        const target=path(substitute(raw[++j]))
-       if(a==='2>')err=target
+       if(a.startsWith('2')){err=target;appendError=a==='2>>'}
        else{out=target;append=a==='>>'}
      }else args.push(...expand(a))
    }
@@ -1827,7 +1834,7 @@ function executeLine(line){
    if(state.level===pipeLesson&&c==='head'&&input===arrivals&&args[0]==='-n'&&args.length===2)record('head-pipe')
    if(state.level===variableLesson&&['echo','printf'].includes(c)&&raw.some(x=>/\$dock\b/.test(x))&&value===state.vars?.dock&&out===abs('dock.txt'))record('dock-expanded')
    if(value.length>250000)error('Output too large')
-   if(err){write(err,warning);warning=''}
+   if(err){write(err,warning,appendError);warning=''}
    trace.push([c,out?base(out):'screen',err?base(err):'screen',c==='tee'?args.join(', '):'',{
      source:part.source,count:value?value.split('\n').length:0,
      preview:value.split('\n',6).map(row=>row.slice(0,160)).join('\n'),out,append
@@ -1891,7 +1898,7 @@ function execute(c,a,input,stream,piped){
  if(!Array.isArray(files[dir]))error('No such directory: '+dir)
  if(state.level===pathLesson){
    if(state.cwd===abs('supplies')&&dir===abs('inbox')&&first&&!first.startsWith('/')&&!first.startsWith('~'))record('relative-crossing')
-   if(state.cwd===abs('inbox')&&first==='/etc/../home/rook')record('absolute-return')
+   if(state.cwd===abs('inbox')&&first?.replace(/\/+$/,'')==='/etc/../home/rook')record('absolute-return')
  }
  state.cwd=dir
  if(dir===abs('supplies'))record('supplies')
@@ -2791,14 +2798,14 @@ $('#themeButton').onclick=()=>{
 // separate, opt-in syntax clue illustrates the relevant operation.
 const syntaxHints=[
  'pwd shows your location. Try ls, then cd FOLDER. Use cat FILE to read a note.',
- 'ls -a includes hidden names. After cd .FOLDER, type cat mor and press Tab.',
+ 'In pier-07, run ls -la. A leading d marks a directory. Ignore . and .., then use cd .FOLDER and ls. Type cat mor and press Tab.',
  'Try help cd and man grep. Compare grep WORD file with grep -c WORD file.',
  'mkdir FOLDER creates a directory. touch FOLDER/NAME adds a file inside it.',
  'cp SOURCE COPY leaves two names. mv OLD NEW renames the original.',
  'Use ls -a FOLDER, then rm FOLDER/FILE for each old file. rmdir needs an empty folder.',
  'Preview with ls "folder name"/prefix*.txt. For cp, put the destination directory last.',
  'echo "line" > file starts a report. Use >> for later lines.',
- 'chmod u+x FILE enables execution. Try PROGRAM 2> errors | tee copy with your filenames.',
+ 'chmod u+x FILE enables execution. Both > and 1> send stdout to a file. Keep stdout in the pipe with PROGRAM 2> errors | tee copy.',
  R`printf 'ID-%02d\n' 3 12 prints ID-03 and ID-12. Adjust the width and prefix.`,
  'diff OLD NEW labels the earlier line with < and the newer line with >. Copy just their shared box ID.',
  'uniq -d FILE prints one line for each adjacent repeated group. Redirect that output.',
@@ -2915,19 +2922,19 @@ const options={
  comm:{1:'Hide first-only lines.',2:'Hide second-only lines.',3:'Hide shared lines.'}
 }
 function explainParts(line){
- const tokens=line.match(/(?:[^\s"'\\|>]|\\.|"[^"]*"|'[^']*')+|>>?|\|/g)||[]
+ const tokens=line.match(/(?<![^\s|])[12]>>?|(?:[^\s"'\\|>]|\\.|"[^"]*"|'[^']*')+|>>?|\|/g)||[]
  let command='',target='',position=0,previous=''
  return tokens.map((token,i)=>{
    let meaning
    if(token==='|'){meaning='Pipe the normal output on the left into the command on the right.';command='';target=''}
-   else if(token==='>'||token==='>>'){
-     target=token==='>>'?'append':'replace'
-     meaning=target==='append'?'Append output after existing text.':'Create or replace a file with this output.'
+   else if(/^[12]?>>?$/.test(token)){
+     target=token.endsWith('>>')?'append':'replace'
+     const stream=token.startsWith('2')?'2 selects stderr (standard error).':'1 selects stdout (standard output). Leaving out the 1 means the same thing.'
+     meaning=stream+(target==='append'?' Append after existing text.':' Create or replace the destination file.')
    }else if(!command){
      command=token;position=0
      meaning=token==='sudo'?'Request administrator access for the next command. This lab only allows selected crontab operations.':entries[token]?.[0]??(token.includes('=')?'Assign a value to a shell variable.':'Run this program from a path.')
    }else if(target){meaning='Destination file. The redirect will '+target+' its contents.';target=''}
-   else if(token==='2'&&tokens[i+1]==='>'&&line.includes('2>'))meaning='The 2 next to > selects standard error.'
    else if(command==='sudo'&&token==='crontab'){command=token;meaning='Work with root’s personal schedule.'}
    else if(command==='find'&&token.startsWith('-')){
      meaning=({'-name':'Match the final name with a quoted pattern.', '-iname':'Match a name regardless of case.', '-type':'Limit matches to the following kind of entry.', '-mindepth':'Skip entries shallower than this depth.', '-path':'Match a glob against the full path.', '-ipath':'Match a full path ignoring case.', '-maxdepth':'Limit the depth below the starting path.'})[token]||'A search test.'
@@ -3483,7 +3490,8 @@ function startDrills(focus=null){
 }
 function playDrills(deck,focus=null){
  if(!rangeSession){
-   const campaign={state,files,warning,trace,historyLines,pos,input:state.password?'':cmd.value,
+   endSearch(true)
+   const campaign={state,files,warning,trace,historyLines,pos,draft,lastCut,input:state.password?'':cmd.value,
      log:Array.from($('#log').children),scroll:$('#screen').scrollTop,
      receiptText:$('#receipt').textContent,
      hidden:defaultLayout.map(id=>$('#'+id).hidden),folded:$('#lessonBody').hidden,
@@ -3572,6 +3580,7 @@ function leaveDrills(){
  $('#map').textContent='Map';$('#controlTitle').textContent='Mission control'
  $('#drillTools').hidden=true;$('#practicePreview').hidden=true
  welcome()
+ ;({pos,draft,lastCut}=c)
  cmd.value=c.input
  $('#log').replaceChildren()
  for(const item of c.log)$('#log').append(item)
@@ -3768,8 +3777,8 @@ function liveTree(view,ribbon){
 function gateDiagram(view,ribbon){
  const routes=state.gateRoutes
  view.innerHTML='<small>'+(routes?'Latest gate run · follow each message':'Before redirection · both messages reach the screen')+'</small>'+
-   ribbon(['1 · stdout','Station online',...(routes?.normal||['screen'])])+
-   '<div class="errors">'+ribbon(['2 · stderr','WARNING: Parcel label missing',routes?.error||'screen'])+'</div>'
+   ribbon(['1 · stdout · > or 1>','Station online',...(routes?.normal||['screen'])])+
+   '<div class="errors">'+ribbon(['2 · stderr · 2>','WARNING: Parcel label missing',routes?.error||'screen'])+'</div>'
 }
 function linkDiagram(view,ribbon){
  const regular=['source.txt','mirror'].filter(n=>!missing(n))
@@ -4015,6 +4024,7 @@ function render(){
 }
 let historyLines=[],pos=0
 function welcome(){
+ resetLineTools()
  $('#inspect').hidden=true;$('#inspect').open=false
  $('#log').replaceChildren()
  render()
@@ -4099,6 +4109,7 @@ $('#showRecap').onclick=()=>{
 }
 $('form').onsubmit=e=>{
  e.preventDefault()
+ if(!acceptSearch())return
  const s=cmd.value,password=state.password
  cmd.value=''
  if(!password){
@@ -4126,32 +4137,181 @@ $('#screen').onclick=e=>{if(!e.target.closest('#log')&&!String(getSelection()))c
 function shortcut(id,action){
  const b=$('#'+id)
  b.onpointerdown=e=>e.preventDefault()
- b.onclick=()=>{if(state.password&&id!=='run')return;cmd.focus();action();$('#screen').scrollTop=$('#screen').scrollHeight}
+ b.onclick=()=>{if((state.password||searchLine)&&id!=='run')return;cmd.focus();action();$('#screen').scrollTop=$('#screen').scrollHeight}
 }
 shortcut('pipe',()=>cmd.setRangeText(' | ',cmd.selectionStart,cmd.selectionEnd,'end'))
 shortcut('run',()=>$('form').requestSubmit())
 for(const [id,key] of [['tab','Tab'],['up','ArrowUp'],['down','ArrowDown']])
  shortcut(id,()=>cmd.onkeydown({key,preventDefault(){}}))
-cmd.onkeydown=e=>{
- if(state.password){
-   if(e.key==='ArrowUp'||e.key==='ArrowDown')e.preventDefault()
-   return
+// Bash-style line editing is scoped to the terminal, never the practice editor.
+const keyGroups=[
+ ['Complete and recall',[
+   ['Tab','Complete a command or path at the cursor. Spaces and | in names are escaped for you.'],
+   ['↑ / ↓','Browse older or newer commands with the arrows or Ctrl+P and Ctrl+N. Down past the newest returns to your draft.'],
+   ['Ctrl+R','Search history as you type. Press Ctrl+R again for an older match.'],
+   ['Esc / Enter','While searching, Esc loads a match for editing. Enter runs it. Ctrl+G restores your draft.']
+ ]],
+ ['Move the cursor',[
+   ['Ctrl+A / Ctrl+E','Jump to the beginning or end of the line. Home and End work too.'],
+   ['Ctrl+← / Ctrl+→','Move backward or forward by a word. Alt+B and Alt+F do the same.'],
+   ['Ctrl+B / Ctrl+F','Move one character left or right.']
+ ]],
+ ['Edit and clear',[
+   ['Ctrl+U / Ctrl+K','Cut from the cursor to the start or end of the line.'],
+   ['Ctrl+Backspace','Cut the previous word. This also works as Ctrl+W in terminals, but browsers may close the tab with Ctrl+W.'],
+   ['Ctrl+Y','Paste the last cut from this terminal.'],
+   ['Ctrl+C','Cancel an unfinished command or password. Selected text still copies normally.'],
+   ['Ctrl+L','Clear the terminal display. Keep the current line and history.']
+ ]]
+]
+$('#shortcutMenu').onclick=()=>{
+ openPanel('Terminal shortcuts','<p>Use these Bash-style shortcuts while the terminal has focus. Your browser or desktop may reserve some combinations.</p>'+
+   keyGroups.map(([name,keys])=>'<h3>'+name+'</h3><dl class="shortcutList">'+keys.map(([key,note])=>'<dt><kbd>'+esc(key)+'</kbd></dt><dd>'+esc(note)+'</dd>').join('')+'</dl>').join('')+
+   '<p>Try typing <code>cat sup</code> and pressing Tab. Use Ctrl+A to move before cat, then Ctrl+E to return to the end.</p><button id="backToLine" class="primary">Back to terminal</button>')
+ $('#backToLine').onclick=()=>{modal.close();cmd.focus()}
+}
+let searchLine=null,draft='',lastCut=''
+function setLine(value,cursor=value.length){
+ if(value.length>4096)return
+ cmd.value=value
+ cmd.setSelectionRange(cursor,cursor)
+}
+function endSearch(restore){
+ if(!searchLine)return
+ if(restore)setLine(searchLine.draft,searchLine.cursor)
+ searchLine=null
+ $('#reverseSearch').hidden=true
+ $('#reverseSearch').textContent=''
+ cmd.setAttribute('aria-label','Terminal command')
+}
+function resetLineTools(){
+ if(searchLine)cmd.value=''
+ endSearch(false)
+ draft=lastCut=''
+ pos=historyLines.length
+}
+function searchHistory(older=false){
+ if(!searchLine){
+   searchLine={draft:cmd.value,cursor:cmd.selectionStart,index:historyLines.length}
+   setLine('')
+   cmd.setAttribute('aria-label','Search previous commands')
  }
- if(e.ctrlKey&&['a','e'].includes(e.key)){e.preventDefault();const n=e.key==='a'?0:cmd.value.length;cmd.setSelectionRange(n,n)}
- if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();pos=Math.min(historyLines.length,Math.max(0,pos+(e.key==='ArrowUp'?-1:1)));cmd.value=historyLines[pos]||''}
- if(e.ctrlKey&&e.key==='l'){e.preventDefault();$('#log').replaceChildren()}
- if(e.key==='Tab'&&!e.shiftKey&&cmd.value){
- const s=cmd.value.split('|').pop().trimStart()
- const raw=s.split(/(?<!\\)\s/).pop(),word=raw.replaceAll('\\ ',' ')
- const prefix=word.slice(0,word.lastIndexOf('/')+1),dir=files[path(prefix||'.')]
- const list=/^man\s+(1\s+)?\S*$/.test(s)?Object.keys(pages):/\s/.test(s)?Array.isArray(dir)?dir.map(n=>prefix+n):[]:Object.keys(guide)
+ const s=searchLine,query=cmd.value
+ let i=older?s.index-1:historyLines.length-1
+ while(i>=0&&!historyLines[i].includes(query))i--
+ // Keep the oldest matching line when Ctrl+R reaches the end.
+ if(i>=0||!older)s.index=i
+ const view=$('#reverseSearch')
+ view.hidden=false
+ view.textContent=(s.index<0?'No match':(i<0?'Oldest match':'Reverse search')+' · '+historyLines[s.index])+'\nEsc to edit · Enter to run · Ctrl+G to cancel'
+ $('#screen').scrollTop=$('#screen').scrollHeight
+}
+function acceptSearch(){
+ if(!searchLine)return true
+ if(searchLine.index<0)return false
+ const line=historyLines[searchLine.index]
+ endSearch(false)
+ setLine(line)
+ return true
+}
+cmd.oninput=()=>{if(searchLine)searchHistory()}
+function recall(step){
+ if(pos===historyLines.length)draft=cmd.value
+ pos=Math.min(historyLines.length,Math.max(0,pos+step))
+ setLine(historyLines[pos]??draft)
+}
+// Scan only the prefix before the cursor. A literal bar never starts a new stage.
+function completeLine(){
+ const caret=cmd.selectionStart,line=cmd.value.slice(0,caret)
+ let stage=0,start=0,word='',quote=''
+ for(let i=0;i<line.length;i++){
+   const c=line[i]
+   if(c==='\\'&&quote!=="'"&&i+1<line.length){word+=line[++i];continue}
+   if(quote){if(c===quote)quote='';else word+=c;continue}
+   if(c==='"'||c==="'"){quote=c;continue}
+   if(/\s/.test(c)||c==='|'||c==='>'){
+     if(c==='|')stage=i+1
+     start=i+1;word=''
+   }else word+=c
+ }
+ const before=line.slice(stage,start).trim(),prefix=word.slice(0,word.lastIndexOf('/')+1)
+ const dir=files[path(prefix||'.')]
+ const list=!before?Object.keys(guide):before==='man'||before==='man 1'?Object.keys(pages):
+   Array.isArray(dir)?dir.map(n=>prefix+n):[]
  const hits=list.filter(n=>n.startsWith(word))
  if(!hits.length)return
- e.preventDefault()
- if(hits.length===1)cmd.value=cmd.value.slice(0,cmd.value.length-raw.length)+hits[0].replaceAll(' ','\\ ')+(Array.isArray(files[path(hits[0])])?'/':' ')
- else print(hits.join('  '))
+ let name=hits[0]
+ if(hits.length>1){
+   while(name.length>word.length&&!hits.every(x=>x.startsWith(name)))name=name.slice(0,-1)
+   if(name===word){print(hits.join('  '));return}
  }
+ let tail=cmd.value.slice(cmd.selectionEnd)
+ const remainder=name.slice(word.length)
+ if(remainder&&tail.startsWith(remainder))tail=tail.slice(remainder.length)
+ const folder=Array.isArray(files[path(name)])
+ const suffix=hits.length>1?'':folder?(tail.startsWith('/')?'':'/'):/^\s/.test(tail)?'':' '
+ const escaped=name.replace(/[\s\\|"'$*>]/g,c=>'\\'+c)
+ const left=line.slice(0,start)+escaped+suffix
+ setLine(left+tail,left.length)
 }
+function moveWord(line,n,direction){
+ const word=c=>/[\p{L}\p{N}]/u.test(c)
+ const inside=()=>direction<0?n>0:n<line.length
+ const at=()=>line[direction<0?n-1:n]
+ while(inside()&&!word(at()))n+=direction
+ while(inside()&&word(at()))n+=direction
+ return n
+}
+cmd.onkeydown=e=>{
+ if(e.isComposing||e.metaKey||e.shiftKey||e.ctrlKey&&e.altKey)return
+ const key=e.key,ctrl=e.ctrlKey,alt=e.altKey
+ const action=ctrl?'Ctrl+'+key:alt?'Alt+'+key:key
+ const line=cmd.value,n=cmd.selectionStart,end=cmd.selectionEnd
+ if(action==='Ctrl+c'){
+   if(n!==end||String(globalThis.getSelection?.()??''))return
+   e.preventDefault()
+   endSearch(false);setLine('');pos=historyLines.length
+   state.password=false;render();print('^C')
+   return
+ }
+ if(state.password){
+   if(key==='ArrowUp'||key==='ArrowDown'||['Ctrl+r','Ctrl+p','Ctrl+n','Ctrl+y'].includes(action))e.preventDefault()
+   return
+ }
+ if(action==='Ctrl+r'){e.preventDefault();searchHistory(!!searchLine);return}
+ if(searchLine){
+   if(action==='Ctrl+g'){e.preventDefault();endSearch(true)}
+   else if(['Escape','ArrowRight','ArrowLeft'].includes(action)){
+     e.preventDefault()
+     if(!acceptSearch())endSearch(true)
+   }
+   return
+ }
+ function move(to){cmd.setSelectionRange(to,to)}
+ function cut(a,b){
+   if(b>a)lastCut=line.slice(a,b)
+   setLine(line.slice(0,a)+line.slice(b),a)
+ }
+ switch(action){
+   case 'Ctrl+a':case 'Home':move(0);break
+   case 'Ctrl+e':case 'End':move(line.length);break
+   case 'Ctrl+b':move(Math.max(0,n-1));break
+   case 'Ctrl+f':move(Math.min(line.length,n+1));break
+   case 'Ctrl+ArrowLeft':case 'Alt+b':move(moveWord(line,n,-1));break
+   case 'Ctrl+ArrowRight':case 'Alt+f':move(moveWord(line,n,1));break
+   case 'Ctrl+u':cut(0,n);break
+   case 'Ctrl+k':cut(n,line.length);break
+   case 'Ctrl+w':case 'Ctrl+Backspace':cut(line.slice(0,n).replace(/\S+\s*$/,'').length,n);break
+   case 'Ctrl+y':setLine(line.slice(0,n)+lastCut+line.slice(end),n+lastCut.length);break
+   case 'ArrowUp':case 'Ctrl+p':recall(-1);break
+   case 'ArrowDown':case 'Ctrl+n':recall(1);break
+   case 'Ctrl+l':$('#log').replaceChildren();break
+   case 'Tab':if(!line)return;completeLine();break
+   default:return
+ }
+ e.preventDefault()
+}
+
 function clock(){$('time').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
 clock();setInterval(clock,10000);welcome()
 const intro=$('#intro'),hideIntro=$('#hideIntro'),introKey=key+'.hideIntro'
