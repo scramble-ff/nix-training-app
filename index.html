@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" data-theme="classic"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; connect-src 'none'; worker-src 'none'; img-src data:; script-src 'sha256-0PrM2KopXlVqpzRU/xvVcTj3vTfn3EKdHPHlW4SQ9oQ=' 'sha256-McnXxNfa9xFLcO7wbnrGlQbG1I0d0SYbaFHaNLGZdZg=' 'sha256-Ix8Rj0FRP5hDkq7TlthlOfbnNX0K8GRjzubNYuxv6yk='; script-src-attr 'none'; style-src 'sha256-MCvMWAbURuf6sm5BtbvjUkIza2KXGUbeFoE6rtbOjfo='; style-src-attr 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; connect-src 'none'; worker-src 'none'; img-src data:; script-src 'sha256-0PrM2KopXlVqpzRU/xvVcTj3vTfn3EKdHPHlW4SQ9oQ=' 'sha256-xNGgt1vOIWjwZ3thtS1mAXvwBPoI3ATfw/VkVPSsfVw=' 'sha256-Ix8Rj0FRP5hDkq7TlthlOfbnNX0K8GRjzubNYuxv6yk='; script-src-attr 'none'; style-src 'sha256-AKNWZV6LUFlriLJCsXnO6Hv829cKQC2wkPJZT/haGqI='; style-src-attr 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Beginnix • Neon Harbor OS</title>
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20fill%3D%22%235ef5d3%22%20d%3D%22M5%201h6v2h2v5h1v2h1v3h-3v2H4v-2H1v-3h1V8h1V3h2z%22%2F%3E%3Cpath%20fill%3D%22%23101630%22%20d%3D%22M5%203h6v2h1v7H4V5h1z%22%2F%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M5%205h2v2H5zm4%200h2v2H9zm-3%204h4v1h1v3H5v-3h1z%22%2F%3E%3Cpath%20fill%3D%22%23ffc576%22%20d%3D%22M7%207h2v1H7zm-4%207h4v2H3zm6%200h4v2H9z%22%2F%3E%3C%2Fsvg%3E">
@@ -105,7 +105,38 @@ dialog:has(#code){width:min(740px,96%)}
 #lessonBody{padding:14px 18px}
 .move{display:none}
 .output{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
-@media(min-width:851px){#desk{display:flex;flex-direction:column}#desk #terminal,#desk #lesson,main #dispatch{order:0!important}}
+/* The saved mobile order is inline. On desktop, equal side panels center
+   the terminal and flex redistributes space when a window is minimized. */
+@media(min-width:851px){
+ main{display:flex;width:min(96%,max(1800px,100% - 120px));margin:clamp(14px,3vh,36px) auto 20px;gap:clamp(10px,1vw,18px);--panel-height:clamp(430px,calc(97dvh - 190px),860px)}
+ #desk{display:contents}
+ main section{display:flex;flex-direction:column}
+ main section>.bar{flex:none}
+ #dispatch,#lesson{min-width:242px;overflow-wrap:anywhere}
+ #lesson:has(#lessonBody[hidden]){height:auto}
+ #lessonBody,#dispatch article{overflow:auto;flex:auto;padding:16px;scrollbar-width:thin;scrollbar-color:var(--border,#536086) transparent}
+ #dispatch footer{padding:12px 18px;flex-wrap:wrap;gap:5px}
+ #dispatch .label,#lessonBody .row{flex-wrap:wrap;gap:6px}
+ #dispatch .chips button,#lessonBody button{max-width:100%;overflow-wrap:anywhere}
+ #dispatch h1{font-size:clamp(21px,1.65vw,28px)}
+ #screen{flex:1;min-height:110px;padding:18px}
+ #inspect{max-height:42%;overflow:auto}
+ #terminal .status{flex-wrap:wrap;gap:6px}
+}
+@media(min-width:851px) and (max-width:1200px){
+ main{width:98%}
+ main .bar{gap:5px;padding-inline:9px;font-size:13px}
+ #map{font-size:13px}
+ #screen #cmd{min-width:16ch}
+ header{gap:6px;padding-inline:1%}
+ header button{padding-inline:7px}
+ #dispatch article,#lessonBody{padding:12px;font-size:14px}
+ #dispatch footer,#drillTools{padding:9px 13px;gap:3px}
+ #dispatch footer button,#drillTools button,#lessonBody .row button{font-size:13px;padding:7px 6px}
+ #dispatch .label,#lessonBody .label{letter-spacing:.5px;font-size:11px}
+ #screen{font-size:14px;padding:12px}
+ #terminal .status{padding:9px;font-size:11px}
+}
 @media(max-width:850px){
  #desk{display:contents}
  main{display:flex;flex-direction:column;align-items:stretch}
@@ -143,6 +174,7 @@ dialog:has(#code){width:min(740px,96%)}
 #intro{width:min(540px,94%);padding:0;background:var(--panel,#11162b)}
 #intro .bar{position:sticky;top:0;height:auto;padding:6px 16px;background:var(--raised,#202640)}
 #intro button{margin-block:0;min-height:44px}
+#intro a{color:var(--mint);text-decoration:underline}
 #intro article{padding:16px clamp(14px,4vw,24px)}
 #intro h2{margin-top:0}
 #intro dl{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:14px}
@@ -403,6 +435,57 @@ html[data-theme=samurai] .bar{background:linear-gradient(105deg,#470d15,#171113 
 .shortcutList dd{margin:0;color:var(--body,#d5daec)}
 .shortcutList kbd{display:inline-block;color:var(--mint);font:13px var(--mono);background:var(--well,#090e20);border:1px solid var(--border,#495172);border-radius:5px;padding:4px 6px}
 @media(max-width:500px){.shortcutList{grid-template-columns:1fr;gap:6px}.shortcutList dd{margin-bottom:8px}}
+
+#resetLayout,.sizeGrip{display:none}
+@media(min-width:851px){
+ #resetLayout{display:inline-flex}
+ .desktopTile{position:relative;flex:var(--weight) 0 0;order:var(--slot)!important;height:var(--tile-height);min-width:222px}
+ .desktopTile>.bar{cursor:grab;touch-action:none;user-select:none}
+ .desktopTile>.bar:focus-visible,.sizeGrip:focus-visible{outline:2px solid var(--mint);outline-offset:-3px}
+ .desktopTile.adjusting>.bar{cursor:grabbing}
+ .desktopTile.dropHere{outline:3px solid var(--mint)!important;outline-offset:2px}
+ .sizeGrip{position:absolute;display:block;bottom:1px;right:1px;width:19px;height:19px;cursor:nwse-resize;touch-action:none;user-select:none;z-index:1}
+ .sizeGrip::after{content:"";position:absolute;inset:3px;background:repeating-linear-gradient(135deg,transparent 0 2px,currentColor 2px 4px);clip-path:polygon(100% 0,100% 100%,0 100%);opacity:.68}
+ .leftGrip>.sizeGrip{left:1px;right:auto;transform:scaleX(-1);cursor:nesw-resize}
+ .soloTile>.sizeGrip{cursor:ns-resize}
+ .sizeGrip:hover::after{opacity:1}
+ #terminal.desktopTile{min-width:310px}
+ .desktopTile:has(>.bar [aria-expanded=false]#fold)>.sizeGrip{display:none}
+}
+
+#layoutMenu,#floatingSpace{display:none}
+@media(min-width:851px){
+ #layoutMenu{display:block;position:relative;font-size:14px;z-index:8}
+ #layoutMenu summary{white-space:nowrap;cursor:pointer;font-weight:600;padding:6px 8px;border:1px solid var(--border,var(--edge,#52637d));border-radius:6px}
+ .layoutChoices{position:absolute;top:calc(100% + 7px);left:0;display:grid;gap:6px;padding:10px;width:240px;border:1px solid #788599;background:var(--panel,#12213b);box-shadow:0 8px 24px #0006;border-radius:8px}
+ .layoutChoices button,#windowTasks button{display:flex;align-items:center;gap:8px;font-size:14px;padding:6px 12px}
+ .layoutChoices button[aria-pressed=true]::before{content:'✓'}
+ #layoutHelp{font:13px/1.45 system-ui;color:inherit;padding:4px}
+ [data-theme=classic] .layoutChoices,[data-theme=classic] #layoutMenu summary,[data-theme=classic] #windowTasks button{background:var(--face,#cfd4d4);color:#101010;border:2px outset #eee;border-radius:0}
+ .freeWindows{position:relative;isolation:isolate}
+ .freeWindows #floatingSpace{display:block;position:relative;flex:0 0 100%;height:max(510px,calc(var(--panel-height) - 44px));margin-bottom:44px}
+ .freeWindows .desktopTile{position:absolute;top:var(--fy);left:var(--fx);width:var(--fw);height:var(--fh);z-index:var(--depth)}
+ .freeWindows .desktopTile.frontWindow>.bar{box-shadow:inset 0 -2px var(--mint)}
+ .freeWindows .desktopTile:has(>.bar #fold[aria-expanded=false]){display:none!important}
+ .freeWindows .desktopTile.maxWindow>.sizeGrip{display:none}
+ #windowTasks{position:absolute;top:calc(100% + 9px);left:0;right:0;display:flex;justify-content:center;gap:6px}
+ #windowTasks button{background:var(--panel,#12213b);color:inherit;min-width:130px}
+ #windowTasks button[aria-pressed=true]{box-shadow:inset 0 -3px var(--mint)}
+ #windowTasks button.minimized::before{content:'↑'}
+ #snapPreview{position:absolute;pointer-events:none;z-index:6;background:#62c8ff33;border:2px dashed var(--mint);border-radius:8px}
+}
+@media(min-width:851px){
+ .layoutChoices{width:282px;max-height:calc(100dvh - 85px);overflow:auto}
+ #cornerLocks{margin:0;padding:6px;border:1px solid currentColor;font:13px system-ui}
+ #cornerLocks label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:4px 0}
+ #cornerLocks select{padding:4px;font:inherit}
+ .desktopTile.pinned>.bar{cursor:default}
+ .desktopTile.topGrip>.sizeGrip{top:1px;bottom:auto;transform:scaleY(-1);cursor:nesw-resize}
+ .desktopTile.topGrip.leftGrip>.sizeGrip{transform:scale(-1);cursor:nwse-resize}
+ .desktopTile.topGrip:not(.leftGrip)>.bar{padding-right:22px!important}
+ .desktopTile.topGrip.leftGrip>.bar{padding-left:22px!important}
+}
+
 </style>
 <canvas aria-hidden="true"></canvas>
 <aside id="completion" hidden aria-label="Mission result">
@@ -415,9 +498,32 @@ html[data-theme=samurai] .bar{background:linear-gradient(105deg,#470d15,#171113 
  <div id="recap" hidden></div>
 </aside>
 <header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="#5ef5d3" d="M5 1h6v2h2v5h1v2h1v3h-3v2H4v-2H1v-3h1V8h1V3h2z"/><path fill="#101630" d="M5 3h6v2h1v7H4V5h1z"/><path fill="white" d="M5 5h2v2H5zm4 0h2v2H9zm-3 4h4v1h1v3H5v-3h1z"/><path fill="#ffc576" d="M7 7h2v1H7zm-4 7h4v2H3zm6 0h4v2H9z"/></svg>
-<strong>BEGINNIX</strong><span> / Neon Harbor OS</span><button id="openIntro" aria-haspopup="dialog">Intro</button><button id="themeButton" aria-haspopup="dialog">Theme</button><em class="push" id="score"></em><span>• Simulator</span><time></time></header>
+<strong>BEGINNIX</strong><span> / Neon Harbor OS</span><button id="openIntro" aria-haspopup="dialog">Intro</button><button id="themeButton" aria-haspopup="dialog">Theme</button><details id="layoutMenu">
+<summary>Desktop Layout</summary>
+<div class="layoutChoices">
+<button id="tileLayout" aria-pressed="true">Tiled</button>
+<button id="floatLayout" aria-pressed="false">Free-floating</button>
+<small id="layoutHelp">Drag a title bar to swap windows. Drag a striped corner to resize.</small>
+<fieldset id="cornerLocks" hidden><legend>Lock to corner</legend>
+<label>Mission control<select id="corner0"><option value="">Unlocked</option><option value="tl">Top left</option><option value="tr">Top right</option><option value="bl">Bottom left</option><option value="br">Bottom right</option></select></label>
+<label>Terminal<select id="corner1"><option value="">Unlocked</option><option value="tl">Top left</option><option value="tr">Top right</option><option value="bl">Bottom left</option><option value="br">Bottom right</option></select></label>
+<label>Field Guide<select id="corner2"><option value="">Unlocked</option><option value="tl">Top left</option><option value="tr">Top right</option><option value="bl">Bottom left</option><option value="br">Bottom right</option></select></label>
+</fieldset>
+<button id="resetLayout">Reset layout</button>
+</div>
+</details>
+<em class="push" id="score"></em><span>• Simulator</span><time></time></header>
 
 <main>
+<div id="floatingSpace">
+<div id="snapPreview" hidden></div>
+<div id="windowTasks" role="group" aria-label="Desktop windows">
+<button id="task0">Mission control</button>
+<button id="task1">Terminal</button>
+<button id="task2">Field Guide</button>
+</div>
+</div>
+
 <div id="desk"><section id="terminal"><div class="bar"><i data-icon="Terminal"></i>Terminal <button id="shortcutMenu" class="push" aria-haspopup="dialog">Shortcuts</button><button class="bare move" id="terminalUp" aria-label="Move terminal up">↑</button><button class="bare move" id="terminalDown" aria-label="Move terminal down">↓</button><button class="bare" data-hide="terminal" aria-label="Minimize terminal">━</button></div>
 <div id="storageWarning" role="alert" hidden></div><div id="screen"><div id="log" role="log"></div><div id="practiceWarning" role="status" hidden>Use only the fictional password from the lesson. Never enter a real password. Nothing will appear as you type. Press Enter or Run to submit.</div><div id="reverseSearch" role="status" hidden></div><form class="line"><span id="prompt" class="shellPrompt"></span><input id="cmd" maxlength="4096" aria-label="Terminal command" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="go"></form></div>
 <div id="touch" role="group" aria-label="Terminal shortcuts">
@@ -435,7 +541,7 @@ html[data-theme=samurai] .bar{background:linear-gradient(105deg,#470d15,#171113 
 <div class="row status"><em>● Connected</em> simulated <span id="shellStatus">bash</span> <span class="push">Tab · complete</span></div></section>
 <section id="lesson" aria-label="Illustrated lesson"><div class="bar"><i data-icon="Guide"></i>Field Guide<span class="push"></span><button class="bare move" id="lessonUp" aria-label="Move field guide up">↑</button><button class="bare move" id="lessonDown" aria-label="Move field guide down">↓</button><button id="fold" class="bare" aria-expanded="true" aria-controls="lessonBody" aria-label="Toggle field guide">━</button></div><div id="lessonBody"></div></section></div>
 <section id="dispatch"><div class="bar"><i data-icon="Missions"></i><span id="controlTitle">Mission control</span><button class="bare push" id="map">Map</button><button class="bare move" id="dispatchUp" aria-label="Move mission control up">↑</button><button class="bare move" id="dispatchDown" aria-label="Move mission control down">↓</button><button class="bare" data-hide="dispatch" aria-label="Minimize mission control">━</button></div>
-<article><div class="row label"><span id="num"></span><span class="push violet" id="reward"></span></div>
+<article id="missionBody"><div class="row label"><span id="num"></span><span class="push violet" id="reward"></span></div>
 <div id="sectionName"></div><h1 id="title"></h1><p id="brief"></p><h3>Objectives</h3><div id="goals"></div><h3>Command guide</h3><div class="chips" id="chips"></div>
 <details hidden id="practicePreview">
  <summary id="previewLabel"></summary>
@@ -497,6 +603,7 @@ html[data-theme=samurai] .bar{background:linear-gradient(105deg,#470d15,#171113 
  <div class="bar"><span class="label">NIGHT SHIFT</span><button class="push" id="skipIntro" autofocus>Skip intro</button></div>
  <article>
   <h2 id="introTitle">Welcome to Neon Harbor, Rook!</h2>
+  <a href="https://shellquest.org/">← Back to ShellQuest</a>
   <p>Learn Linux from your first command or refresh your skills with dispatch puzzles. You’ll find files, search logs and write scripts in a simulator. Practice files and progress stay in this browser. Use fictional data only.</p>
   <dl>
    <dt><i data-icon="Terminal"></i>Terminal</dt><dd>Type a command and press Enter or tap Run. Open Shortcuts in the terminal bar for keyboard help.</dd>
@@ -3839,9 +3946,9 @@ function lesson(){
  const [title,diagram,copy]=frames[step]
  box.innerHTML='<div class="row"><span class="label">STEP '+(step+1)+' / '+frames.length+'</span><button id="back" class="push" aria-label="Previous concept">←</button><button id="advance"></button></div><h2>'+esc(title)+'</h2><pre>'+esc(diagram)+'</pre><p>'+esc(copy)+'</p><div id="labview"></div><details id="prediction"></details>'
  $('#back').disabled=step===0
- $('#back').onclick=()=>{if(state.step>0)state.step--;render()}
+ $('#back').onclick=()=>{if(state.step>0)state.step--;box.scrollTop=0;render()}
  $('#advance').textContent=step+1===frames.length?'Review ↺':'Next →'
- $('#advance').onclick=()=>{state.step=(step+1)%frames.length;render()}
+ $('#advance').onclick=()=>{state.step=(step+1)%frames.length;box.scrollTop=0;render()}
  prediction(l)
  if(l===0){
    const demo=document.createElement('div')
@@ -4024,6 +4131,8 @@ function render(){
 }
 let historyLines=[],pos=0
 function welcome(){
+ $('#missionBody').scrollTop=0
+ $('#lessonBody').scrollTop=0
  resetLineTools()
  $('#inspect').hidden=true;$('#inspect').open=false
  $('#log').replaceChildren()
@@ -4339,6 +4448,307 @@ $('#enterMission').onclick=()=>{
 if(hideIntro.checked)focusTerminal()
 else showIntro()
 
+// Each offline app bundles its own copy. Keep desktop preferences independent
+// from mobile ordering and campaign saves. Only the three main tiles participate.
+function setupWindowLayout(ids,storageKey){
+ const names=['Mission control','Terminal','Field Guide']
+ const tiles=ids.map(id=>document.getElementById(id))
+ const reset=document.getElementById('resetLayout')
+ const desktop=matchMedia('(min-width:851px)')
+ const defaults=()=>({order:[0,1,2],width:[1,1.85,1],height:[0,0,0],
+  locks:['','',''],free:false,stack:[0,2,1],max:[false,false,false],
+  boxes:[[0,.03,.32,.81],[.22,.11,.56,.88],[.68,.03,.32,.81]]})
+ let layout=defaults()
+ try{
+  const saved=JSON.parse(localStorage.getItem(storageKey))
+  const valid=(a,test)=>Array.isArray(a)&&a.length===3&&a.every(test)
+  if(valid(saved?.order,n=>[0,1,2].includes(n))&&new Set(saved.order).size===3&&
+     valid(saved.width,n=>Number.isFinite(n)&&n>0&&n<=4)&&
+     valid(saved.height,n=>n===0||Number.isInteger(n)&&n>=330&&n<=1200)){
+    layout.order=saved.order
+    layout.width=saved.width
+    layout.height=saved.height
+    if(valid(saved.stack,n=>[0,1,2].includes(n))&&new Set(saved.stack).size===3&&
+       valid(saved.max,n=>typeof n==='boolean')&&valid(saved.boxes,b=>Array.isArray(b)&&b.length===4&&b.every(v=>Number.isFinite(v)&&v>=0&&v<=1))){
+     if(valid(saved.locks,c=>['','tl','tr','bl','br'].includes(c)))layout.locks=saved.locks
+     layout.free=saved.free===true
+     layout.stack=saved.stack
+     layout.max=saved.max
+     layout.boxes=saved.boxes
+    }
+  }
+ }catch{}
+ const get=id=>document.getElementById(id)
+ const menu=get('layoutMenu'),area=get('floatingSpace'),host=area.parentElement
+ const tasks=tiles.map((_,i)=>get('task'+i)),preview=get('snapPreview')
+ const floating=()=>desktop.matches&&layout.free
+ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v))
+ // Store fractions so changing display resolution keeps every title bar reachable.
+ function fit(i,box,bounds){
+  const {width:w,height:h}=bounds
+  const width=clamp(box[2],(i===1?310:244)/w,1)
+  const height=clamp(box[3],245/h,1)
+  const corner=layout.locks[i]
+  if(corner)return [corner[1]==='r'?1-width:0,corner[0]==='b'?1-height:0,width,height]
+  return [clamp(box[0],0,1-width),clamp(box[1],0,1-height),width,height]
+ }
+ function rect(i,bounds){
+  return layout.max[i]?[0,0,1,1]:fit(i,layout.boxes[i],bounds)
+ }
+ function raise(i){
+  if(!floating()||layout.stack.at(-1)===i)return
+  layout.stack=layout.stack.filter(n=>n!==i).concat(i)
+  saveLayout()
+ }
+ function maximize(i){
+  if(!floating())return
+  raise(i)
+  layout.max[i]=!layout.max[i]
+  saveLayout()
+ }
+ function snap(x,y,bounds){
+  const left=x<=bounds.left+20,right=x>=bounds.right-20
+  const top=y<=bounds.top+22,bottom=y>=bounds.bottom-22
+  if(left||right)return [left?0:.5,bottom ? .5 : 0,.5,(top||bottom) ? .5 : 1]
+  if(top||bottom)return [0,top?0:.5,1,.5]
+  return null
+ }
+ function floatFrom(i,resize){
+  const bounds=area.getBoundingClientRect()
+  const [x,y,w,h]=rect(i,bounds)
+  return (dx,dy,pointer,commit=false)=>{
+   const a=dx/bounds.width,b=dy/bounds.height
+   const corner=layout.locks[i]
+   if(corner){
+    if(!resize||layout.max[i])return
+    const width=w+(corner[1]==='r'?-a:a),height=h+(corner[0]==='b'?-b:b)
+    layout.boxes[i]=fit(i,[x,y,width,height],bounds)
+    paint()
+    return
+   }
+   const target=!resize&&pointer&&snap(pointer.clientX,pointer.clientY,bounds)
+   preview.hidden=!target||commit
+   if(target&&!commit){
+    const [left,top,width,height]=target
+    Object.assign(preview.style,{left:left*100+'%',top:top*100+'%',width:width*100+'%',height:height*100+'%'})
+   }
+   let next=resize?[x,y,Math.min(1-x,w+a),Math.min(1-y,h+b)]:[x+a,y+b,w,h]
+   if(layout.max[i]&&!resize){
+    const normal=fit(i,layout.boxes[i],bounds)
+    next=pointer?[(pointer.clientX-bounds.left)/bounds.width-normal[2]/2,(pointer.clientY-bounds.top-18)/bounds.height,normal[2],normal[3]]:normal
+   }
+   layout.max[i]=false
+   layout.boxes[i]=fit(i,commit&&target?target:next,bounds)
+   paint()
+  }
+ }
+ function changeMode(free,resetAll=false){
+  if(resetAll){
+   layout=defaults()
+   tiles.forEach((tile,i)=>{if(i!==2)tile.hidden=false})
+   if(get('fold').getAttribute('aria-expanded')==='false')get('fold').click()
+  }
+  layout.free=free
+  menu.open=false
+  saveLayout()
+  menu.querySelector('summary').focus()
+ }
+ const foldedGuide=()=>get('fold').getAttribute('aria-expanded')==='false'
+ const visible=()=>layout.order.filter(i=>!tiles[i].hidden&&!(floating()&&i===2&&foldedGuide()))
+ function paint(){
+  const shown=visible(),free=floating()
+  host.classList.toggle('freeWindows',free)
+  const bounds=free&&area.getBoundingClientRect()
+  const front=layout.stack.filter(i=>shown.includes(i)).at(-1)
+  get('cornerLocks').hidden=!free
+  get('tileLayout').setAttribute('aria-pressed',String(!free))
+  get('floatLayout').setAttribute('aria-pressed',String(free))
+  get('layoutHelp').textContent=free?'Drag to move. Drop at an edge for half the desktop or a corner for a quarter. Double-click the title bar to maximize or restore.':'Drag a title bar to swap windows. Drag a striped corner to resize.'
+  tiles.forEach((tile,i)=>{
+   tile.style.setProperty('--slot',layout.order.indexOf(i))
+   tile.style.setProperty('--weight',layout.width[i])
+   tile.style.setProperty('--tile-height',layout.height[i]?layout.height[i]+'px':'var(--panel-height)')
+   const bar=bars[i]
+   const corner=free&&layout.locks[i]
+   get('corner'+i).value=layout.locks[i]
+   tile.classList.toggle('pinned',!!corner)
+   tile.classList.toggle('topGrip',!!corner&&corner[0]==='b')
+   bar.title=corner?'Corner locked. Unlock in Desktop Layout. Double-click or press Enter to maximize or restore.':free?'Drag or use arrow keys to move. Double-click or press Enter to maximize or restore.':'Move with left or right arrow, or drag onto another window to swap'
+   if(desktop.matches)bar.setAttribute('aria-label',names[i]+'. '+bar.title)
+   tile.classList.toggle('frontWindow',free&&i===front)
+   tile.classList.toggle('maxWindow',free&&layout.max[i])
+   if(free){
+    const [x,y,w,h]=rect(i,bounds)
+    for(const [k,v] of Object.entries({fx:x*bounds.width,fy:y*bounds.height,fw:w*bounds.width,fh:h*bounds.height}))tile.style.setProperty('--'+k,Math.round(v*100)/100+'px')
+    tile.style.setProperty('--depth',layout.stack.indexOf(i)+1)
+    const folded=i===2&&foldedGuide()
+    tasks[i].hidden=i===2&&tile.hidden
+    tasks[i].classList.toggle('minimized',tile.hidden||folded)
+    tasks[i].setAttribute('aria-pressed',String(!folded&&front===i))
+    tasks[i].title=front===i&&!folded?'Minimize '+names[i]:'Bring '+names[i]+' to front'
+   }
+   tile.classList.toggle('leftGrip',free?!!corner&&corner[1]==='r':shown.length>1&&shown.at(-1)===i)
+   tile.classList.toggle('soloTile',!free&&shown.length===1)
+  })
+ }
+ function saveLayout(){
+  paint()
+  try{localStorage.setItem(storageKey,JSON.stringify(layout))}catch{}
+ }
+ function swap(i,j){
+  if(j===undefined||i===j)return
+  layout.order=layout.order.map(n=>n===i?j:n===j?i:n)
+  saveLayout()
+ }
+ function resizeFrom(i){
+  const shown=visible(),at=shown.indexOf(i),next=shown[at+1]??shown[at-1]
+  const start=tiles[i].getBoundingClientRect().height
+  const widths=tiles.map(tile=>tile.getBoundingClientRect().width)
+  const min=tiles.map(tile=>parseFloat(getComputedStyle(tile).minWidth))
+  const pixels=shown.reduce((s,n)=>s+widths[n],0)
+  const weight=shown.reduce((s,n)=>s+layout.width[n],0)
+  const direction=at===shown.length-1?-1:1
+  return (dx,dy)=>{
+   if(dy)layout.height[i]=Math.round(Math.max(330,Math.min(1200,start+dy)))
+   if(dx&&next!==undefined){
+    const change=Math.max(min[i]-widths[i],Math.min(widths[next]-min[next],dx*direction))
+    for(const n of shown){
+     const delta=n===i?change:n===next?-change:0
+     layout.width[n]=(widths[n]+delta)*weight/pixels
+    }
+   }
+   paint()
+  }
+ }
+ function bind(handle,i,resize){
+  const action=resize?'Resize with arrow keys or drag this corner':'Move with left or right arrow, or drag onto another window to swap'
+  handle.title=action
+  if(resize)handle.setAttribute('aria-label',names[i]+'. '+action)
+  handle.onkeydown=e=>{
+   if(floating()&&!resize&&e.target===handle&&e.key==='Enter'){e.preventDefault();maximize(i);return}
+   if(!desktop.matches||e.target!==handle||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return
+   const dx=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0
+   if(floating()){
+    e.preventDefault()
+    if(layout.locks[i]&&!resize)return
+    floatFrom(i,resize)(dx*24,dx?0:e.key==='ArrowUp'?-24:24)
+    saveLayout()
+    return
+   }
+   if(!resize&&!dx)return
+   e.preventDefault()
+   if(resize){
+    resizeFrom(i)(dx*24,dx?0:e.key==='ArrowUp'?-24:24)
+    saveLayout()
+   }else{
+    const shown=visible()
+    swap(i,shown[shown.indexOf(i)+dx])
+   }
+  }
+  handle.onpointerdown=e=>{
+   if(!desktop.matches||e.button!==0||!e.isPrimary||e.target.closest('button,input,a'))return
+   if(floating()&&layout.locks[i]&&!resize)return
+   const before=JSON.stringify(layout),free=floating()
+   const adjust=free?floatFrom(i,resize):resize&&resizeFrom(i)
+   let moved=false
+   const target=x=>visible().find(n=>{
+    const rect=tiles[n].getBoundingClientRect()
+    return x>=rect.left&&x<=rect.right
+   })
+   handle.setPointerCapture(e.pointerId)
+   tiles[i].classList.add('adjusting')
+   handle.onpointermove=move=>{
+    if(move.pointerId!==e.pointerId)return
+    if(free){
+     const dx=move.clientX-e.clientX,dy=move.clientY-e.clientY
+     if(!moved&&Math.hypot(dx,dy)<4)return
+     moved=true
+     layout=JSON.parse(before)
+     adjust(dx,dy,move)
+    }else if(resize){
+     layout=JSON.parse(before)
+     adjust(move.clientX-e.clientX,move.clientY-e.clientY)
+    }else{
+     const over=target(move.clientX)
+     tiles.forEach((tile,n)=>tile.classList.toggle('dropHere',n!==i&&n===over))
+    }
+   }
+   handle.onpointerup=handle.onlostpointercapture=handle.onpointercancel=end=>{
+    if(end.pointerId!==e.pointerId)return
+    handle.onpointermove=handle.onpointerup=handle.onlostpointercapture=handle.onpointercancel=null
+    tiles.forEach(tile=>tile.classList.remove('adjusting','dropHere'))
+    preview.hidden=true
+    if(end.type!=='pointerup'||!desktop.matches){layout=JSON.parse(before);paint()}
+    else if(free){
+     if(!moved)return
+     layout=JSON.parse(before)
+     adjust(end.clientX-e.clientX,end.clientY-e.clientY,end,true)
+     saveLayout()
+    }else if(resize)saveLayout()
+    else swap(i,target(end.clientX))
+   }
+  }
+ }
+ const observer=new MutationObserver(paint)
+ const bars=tiles.map((tile,i)=>{
+  tile.classList.add('desktopTile')
+  const bar=tile.querySelector('.bar'),grip=document.createElement('span')
+  grip.className='sizeGrip'
+  grip.tabIndex=0
+  grip.setAttribute('role','group')
+  tile.append(grip)
+  bind(grip,i,true)
+  bind(bar,i,false)
+  bar.ondblclick=e=>{if(!e.target.closest('button,input,a'))maximize(i)}
+  tile.addEventListener('pointerdown',()=>raise(i),true)
+  tile.addEventListener('focusin',()=>raise(i))
+  const select=get('corner'+i)
+  select.onchange=()=>{
+   if(!floating())return
+   const bounds=area.getBoundingClientRect()
+   const box=fit(i,layout.boxes[i],bounds)
+   layout.locks[i]=select.value
+   layout.max[i]=false
+   layout.boxes[i]=fit(i,box,bounds)
+   if(!tile.hidden)raise(i)
+   saveLayout()
+  }
+  tasks[i].onclick=()=>{
+   const fold=get('fold'),folded=i===2&&foldedGuide()
+   if(!folded&&layout.stack.filter(n=>visible().includes(n)).at(-1)===i){
+    if(i===2)fold.click()
+    else tile.hidden=true
+   }else{
+    tile.hidden=false
+    if(folded)fold.click()
+    raise(i)
+    bar.focus()
+   }
+   paint()
+  }
+  observer.observe(tile,{attributes:true,attributeFilter:['hidden']})
+  return bar
+ })
+ function modeChanged(){
+  for(const bar of bars){
+   bar.tabIndex=desktop.matches?0:-1
+   if(!desktop.matches)bar.removeAttribute('aria-label')
+   else bar.setAttribute('aria-label',names[bars.indexOf(bar)]+'. '+bar.title)
+  }
+  paint()
+ }
+ desktop.addEventListener('change',modeChanged)
+ observer.observe(get('fold'),{attributes:true,attributeFilter:['aria-expanded']})
+ get('tileLayout').onclick=()=>changeMode(false)
+ get('floatLayout').onclick=()=>changeMode(true)
+ reset.onclick=()=>changeMode(false,true)
+ document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false})
+ menu.onkeydown=e=>{if(e.key==='Escape'){menu.open=false;menu.querySelector('summary').focus()}}
+ addEventListener('resize',()=>{if(floating())paint()})
+ modeChanged()
+}
+
+if(globalThis.MutationObserver)setupWindowLayout(['dispatch','terminal','lesson'],key+'.desktop')
 </script>
 <script>
 // Pixel harbor wallpaper. Draw at low resolution to keep edges crisp.
